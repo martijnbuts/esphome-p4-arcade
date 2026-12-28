@@ -54,6 +54,12 @@ def _hid_input(value):
     return cv.use_id(HIDInput)(value)
 
 
+def _use_lvgl_widgets(config: ConfigType) -> ConfigType:
+    # Al bij het controleren: LVGL schrijft zijn instellingen misschien voordat to_code() hier aan de beurt is
+    add_lv_use("canvas", "image", "label")
+    return config
+
+
 CONFIG_SCHEMA = cv.All(
     cv.Schema(
         {
@@ -88,6 +94,7 @@ CONFIG_SCHEMA = cv.All(
         }
     ).extend(cv.COMPONENT_SCHEMA),
     esp32.only_on_variant(supported=[VARIANT_ESP32P4]),
+    _use_lvgl_widgets,
 )
 
 for _action, _call in (("open", "open()"), ("stop", "stop()")):
@@ -128,7 +135,6 @@ async def to_code(config: ConfigType) -> None:
         for conf in config.get(key, []):
             await automation.build_callback_automation(var, method, arguments, conf)
 
-    add_lv_use("canvas", "image", "label")
     esp32.include_builtin_idf_component("esp_driver_ppa")
     esp32.include_builtin_idf_component("esp_http_client")
     esp32.require_certificate_bundle()

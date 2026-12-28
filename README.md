@@ -93,6 +93,8 @@ make test                                  # all games, modes and levels with ra
 
 ## Good to know
 
+- Tested with ESPHome 2027.1.0-dev and ESP-IDF 6.1.1. `example.yaml` has been compiled, but not run as it is: the
+  tested screen has a larger configuration.
 - ESPHome itself has no support for USB keyboards, mice and gamepads yet. The example uses the components from
   [p1ngb4ck](https://github.com/p1ngb4ck/esphome) and [martijnbuts/usb](https://github.com/martijnbuts/usb), pinned to a
   commit.

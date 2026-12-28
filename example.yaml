@@ -34,7 +34,7 @@ external_components:
       type: git
       url: https://github.com/martijnbuts/usb
       ref: c55bae6ced8c63f05b673142fb14027f68ed040d
-    components: [usb_host, usb_hid]
+    components: [usb_host, usb_hid, lvgl_usb_hid]
 
 arcade:
   id: games
@@ -59,6 +59,10 @@ usb_host:
 usb_hid:
   - id: usb_input
     layout: us
+
+# Mouse and keyboard in LVGL. Also needed to build usb_host with ESPHome itself
+lvgl_usb_hid:
+  - hid_id: usb_input
 
 psram:
   mode: hex
