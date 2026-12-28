@@ -1,0 +1,16 @@
+name: Test
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  games:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: The kernel in the header is up to date
+        run: python3 tools/embed.py && git diff --exit-code
+      - name: Play all games
+        run: make -C simulator test CXXFLAGS="-O1 -g -Wall -Wextra -fsanitize=address,undefined -fno-sanitize=alignment"

@@ -1,0 +1,6 @@
+simulator/simulator
+*.o
+__pycache__/
+*.ppm
+.esphome/
+secrets.yaml
