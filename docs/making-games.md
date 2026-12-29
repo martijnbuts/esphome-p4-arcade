@@ -1,6 +1,7 @@
 # Making a game
 
-A game is one Lua 5.4 file. Numbers are 32 bits. Add its name to `index.txt` and reopen the arcade.
+A game is one Lua 5.4 file. Numbers are 32 bits. See [Add your own games](../README.md#add-your-own-games)
+for where to put it.
 
 ```lua
 -- title: Example

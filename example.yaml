@@ -1,189 +1,35 @@
-# Arcade on the Waveshare ESP32-P4-WIFI6-Touch-LCD-7B. Everything below "arcade" is the usual set-up of this board.
+# Twenty games on a Waveshare ESP32-P4-WIFI6-Touch-LCD-7B. Fill in your Wi-Fi, install, and tap "Games" on the screen.
+
+substitutions:
+  language: en               # or nl; the menu has a button for it too
+  volume: 50%
+  # Set to "false" for a board with chip revision 3 or newer. The first lines of the USB log show the revision
+  chip_before_rev3: "true"
+
+packages:
+  arcade:
+    url: https://github.com/martijnbuts/esphome-p4-arcade
+    ref: main
+    refresh: 1d
+    files:
+      - packages/waveshare-7b.yaml
+      # Optional, remove what you do not use:
+      - packages/keyboard-mouse.yaml
+      - packages/usb-stick.yaml
+      # For gamepads, replace the two lines above with this one:
+      # - packages/gamepads.yaml
+
 esphome:
   name: arcade
-
-esp32:
-  variant: esp32p4
-  # For chips before revision 3 (see "chip revision" in the log). Remove it for newer ones.
-  engineering_sample: true
-  flash_size: 32MB
-  cpu_frequency: 360MHz
-  framework:
-    type: esp-idf
-    sdkconfig_options:
-      CONFIG_SPIRAM_USE_MALLOC: y
-    advanced:
-      compiler_optimization: PERF
-      # OTA with 32 MB of flash needs this
-      enable_idf_experimental_features: true
-      execute_from_psram: true
-
-external_components:
-  - source: github://martijnbuts/esphome-p4-arcade
-    components: [arcade]
-  # USB keyboard and mouse: https://github.com/esphome/esphome/pull/24793
-  # Remove this source once ESPHome has usb_hid itself
-  - source: github://pr#24793
-    components: [usb_hid]
-
-arcade:
-  id: games
-  font: font_text
-  url: http://homeassistant.local:8123/local/games
-  speaker: arcade_speaker
-  volume: 50%
-  on_exit:
-    - lvgl.page.show: page_main
-
-button:
-  - platform: template
-    name: Open arcade
-    icon: mdi:controller-classic
-    on_press:
-      - arcade.open: games
-
-usb_host:
-  enable_hubs: true
-  # Keyboards and mice behind a USB 2.0 hub need this. It slows down USB sticks and webcams
-  full_speed_only: true
-
-# Keyboard and mouse. For gamepads, see examples/gamepads.yaml
-usb_hid:
-  on_key_press:
-    - lambda: id(games).key(x, true);
-  on_key_release:
-    - lambda: id(games).key(x, false);
-  on_mouse_move:
-    - lambda: id(games).mouse_move(x, y);
-  on_mouse_button_press:
-    - lambda: id(games).mouse_button(x, true);
-  on_mouse_button_release:
-    - lambda: id(games).mouse_button(x, false);
-
-psram:
-  mode: hex
-  speed: 200MHz
-  ignore_not_found: false
-
-esp_ldo:
-  - channel: 3
-    voltage: 2.5V
-
-# Display and touch. Seen from the connectors this picture is upside down, because the panel is not rotated: rotating in
-# LVGL does not work with the arcade, which writes straight to the panel.
-display:
-  - platform: mipi_dsi
-    model: WAVESHARE-ESP32-P4-WIFI6-TOUCH-LCD-7B
-    id: panel
-    reset_pin: 33
-    update_interval: never
-    auto_clear_enabled: false
-    dimensions:
-      width: 1024
-      height: 600
-
-i2c:
-  - id: bus_a
-    sda: GPIO07
-    scl: GPIO08
-    frequency: 400kHz
-
-touchscreen:
-  - platform: gt911
-    address: 0x5D
-    i2c_id: bus_a
-    reset_pin: GPIO23
-    transform:
-      swap_xy: false
-      mirror_x: true
-      mirror_y: true
-
-output:
-  - platform: ledc
-    id: backlight
-    pin: GPIO32
-    inverted: true
-    frequency: 1000Hz
-
-light:
-  - platform: monochromatic
-    output: backlight
-    name: Backlight
-    restore_mode: ALWAYS_ON
-
-font:
-  - file: "gfonts://Roboto"
-    id: font_text
-    size: 24
-
-lvgl:
-  pages:
-    - id: page_main
-      widgets:
-        - button:
-            align: CENTER
-            width: 260
-            height: 90
-            on_click:
-              - arcade.open: games
-            widgets:
-              - label:
-                  align: CENTER
-                  text_font: font_text
-                  text: Games
-
-# Sound: ES8311 and amplifier. The games play at 22050 Hz
-i2s_audio:
-  - id: i2s_bus
-    i2s_mclk_pin: GPIO13
-    i2s_bclk_pin: GPIO12
-    i2s_lrclk_pin: GPIO10
-
-audio_dac:
-  - platform: es8311
-    id: dac
-    i2c_id: bus_a
-    address: 0x18
-    bits_per_sample: 16bit
-    sample_rate: 48000
-
-speaker:
-  - platform: i2s_audio
-    id: board_speaker
-    i2s_audio_id: i2s_bus
-    i2s_dout_pin: GPIO9
-    dac_type: external
-    audio_dac: dac
-    channel: mono
-    sample_rate: 48000
-    bits_per_sample: 16bit
-  - platform: resampler
-    id: arcade_speaker
-    output_speaker: board_speaker
-    sample_rate: 48000
-    bits_per_sample: 16
-
-switch:
-  - platform: gpio
-    pin: GPIO53
-    name: Amplifier
-    restore_mode: ALWAYS_ON
-
-esp32_hosted:
-  variant: ESP32C6
-  reset_pin: GPIO54
-  cmd_pin: GPIO19
-  clk_pin: GPIO18
-  d0_pin: GPIO14
-  d1_pin: GPIO15
-  d2_pin: GPIO16
-  d3_pin: GPIO17
+  friendly_name: Arcade
 
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
 
 logger:
+
+# Home Assistant and updates over Wi-Fi. The games also work without
 api:
   encryption:
     key: !secret api_key

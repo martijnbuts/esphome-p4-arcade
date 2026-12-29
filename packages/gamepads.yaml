@@ -1,10 +1,6 @@
-# Gamepads as well as keyboard and mouse. ESPHome has no support for USB gamepads yet, so this takes the USB components
-# of p1ngb4ck and martijnbuts/usb, pinned to commits that belong together.
-#
-# In example.yaml, remove `usb_host`, `usb_hid` and the source with pr#24793. Then add this file next to it:
-#
-#   packages:
-#     gamepads: !include gamepads.yaml
+# Gamepads, keyboard and mouse. ESPHome has no support for USB gamepads yet, so this takes the USB components of p1ngb4ck
+# and martijnbuts/usb, pinned to commits that belong together. They replace usb_host of ESPHome, so use this package
+# instead of keyboard-mouse.yaml and usb-stick.yaml, not together with them.
 esphome:
   # usb_host of the fork needs a constant that ESPHome itself does not have
   build_flags:

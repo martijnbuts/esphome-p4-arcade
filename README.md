@@ -16,7 +16,8 @@ screen remembers it.
   volleyball and racing.
 - **Touch, USB keyboard and mouse, or gamepads.** Two players can share one keyboard. With gamepads, whoever presses a
   button first is player 1.
-- **Add a game without flashing.** Games are loose files, read from Home Assistant, a USB stick or an SD card.
+- **Ready to play.** The games are in the firmware. Add your own without flashing: loose files on a USB stick, an SD
+  card or Home Assistant.
 - **A game cannot break the screen.** A mistake or an endless loop stops only that game, and the menu shows the message.
 - **Records** are kept in flash.
 
@@ -33,21 +34,65 @@ the strips go to PSRAM, which is slower.
 
 ## Install
 
-1. Copy [`example.yaml`](example.yaml), or take the `external_components`, `speaker` and `arcade` blocks from it.
-2. Copy the files in [`games/`](games) to `/config/www/games` in Home Assistant, including `index.txt`. That file lists
-   the names, one per line.
-3. Set `url:` to `http://<your Home Assistant>:8123/local/games`.
-4. Install, and press the *Open arcade* button in Home Assistant.
+For the Waveshare screen above, all you need is [`example.yaml`](example.yaml):
 
-If there is a USB stick or SD card, the screen keeps a copy there, so that the games also start without a network.
+1. Make a new device in ESPHome and paste `example.yaml` into it. Use your own names for the secrets if they differ.
+2. Install it. The first time goes through a USB cable, after that over Wi-Fi.
+3. Tap **Games** on the screen, or press *Open arcade* in Home Assistant.
 
-> `/local/` in Home Assistant can be read without a login. Only put games there.
+The twenty games are part of the firmware. There is nothing to copy, and they work without Home Assistant or a network.
+
+`example.yaml` puts these packages together; leave out what you do not use:
+
+| Package | What it adds |
+| --- | --- |
+| `waveshare-7b.yaml` | The board, the arcade and a start page |
+| `keyboard-mouse.yaml` | USB keyboard and mouse |
+| `usb-stick.yaml` | Your own games from a USB stick |
+| `gamepads.yaml` | Gamepads, keyboard and mouse. Use it *instead of* the two above |
+
+### Add your own games
+
+Pick one. A file with the name of an existing game replaces that game, and nothing has to be flashed: close and open the
+arcade.
+
+- **USB stick** (FAT32): put the `.lua` files in a folder `games`. Needs `usb-stick.yaml`.
+- **Home Assistant:** put them in `/config/www/games`, with an `index.txt` that has one file name per line. Add this to
+  your configuration:
+
+  ```yaml
+  arcade:
+    url: http://homeassistant.local:8123/local/games
+  ```
+
+  With a USB stick as well, the screen keeps a copy there. `/local/` can be read without a login, so only put games
+  there.
+
+### On a screen you already have
+
+Add the component to your own configuration. It needs `lvgl`, a `mipi_dsi` display, a touch screen and PSRAM.
+
+```yaml
+external_components:
+  - source: github://martijnbuts/esphome-p4-arcade
+    components: [arcade]
+
+arcade:
+  id: games
+  font: font_text            # one of your fonts
+  speaker: arcade_speaker    # optional
+  on_exit:
+    - lvgl.page.show: page_main
+```
+
+Open it with `arcade.open: games`, for example from an LVGL button. The packages for USB work here too.
 
 ### Options
 
 | Option | Meaning |
 | --- | --- |
 | `font` | Font for the messages while loading. Required |
+| `include_games` | Build the games of this repository into the firmware. Default `true` |
 | `url` | Folder on a web server with the games and `index.txt` |
 | `directories` | Folders on a stick or card with `.lua` files |
 | `language` | `en` (default) or `nl`, until the player picks a language in the menu |
@@ -63,7 +108,7 @@ Actions: `arcade.open` and `arcade.stop`.
 ### Keyboard, mouse and gamepads
 
 **Keyboard and mouse** work with `usb_hid` from [esphome#24793](https://github.com/esphome/esphome/pull/24793), a pull
-request for ESPHome. `example.yaml` takes it from there with `github://pr#24793`. The triggers of `usb_hid` pass
+request for ESPHome; `packages/keyboard-mouse.yaml` takes it from there with `github://pr#24793`. The triggers of `usb_hid` pass
 everything on to the arcade: `key()`, `mouse_move()` and `mouse_button()`. Any other source of key codes (HID usage page
 *Keyboard*) can call the same functions.
 
@@ -75,9 +120,11 @@ everything on to the arcade: `key()`, `mouse_move()` and `mouse_button()`. Any o
 | X, Y | Q, E or right Ctrl, `/` | Q, E · right Ctrl, `/` |
 | Pause | Esc or P | Esc or P |
 
-**Gamepads** are not in ESPHome or in that pull request. [`examples/gamepads.yaml`](examples/gamepads.yaml) adds them
+**Gamepads** are not in ESPHome or in that pull request. [`packages/gamepads.yaml`](packages/gamepads.yaml) adds them
 with the components from [p1ngb4ck](https://github.com/p1ngb4ck/esphome) and
 [martijnbuts/usb](https://github.com/martijnbuts/usb), which replace `usb_host` and `usb_hid`.
+
+**USB sticks** use the pull request [esphome#24792](https://github.com/esphome/esphome/pull/24792).
 
 ## How it is fast enough
 
@@ -115,8 +162,8 @@ make test                                  # all games, modes and levels with ra
 
 ## Good to know
 
-- Tested with ESPHome 2027.1.0-dev and ESP-IDF 6.1.1, on a screen with a larger configuration and the components from
-  `examples/gamepads.yaml`. `example.yaml` and `examples/gamepads.yaml` have been compiled, but not run as they are.
+- Tested with ESPHome 2027.1.0-dev and ESP-IDF 6.1.1, on a screen with a larger configuration, gamepads and the games in
+  Home Assistant. `example.yaml` and the packages have been compiled, but not run as they are.
 - The component reads a protected member of `mipi_dsi` to reach the panel memory. A change in ESPHome can break that.
 - Comments in the source are in Dutch, and so are the texts in the code; `translations` in each game holds the English.
 

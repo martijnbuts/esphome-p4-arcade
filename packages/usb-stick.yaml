@@ -1,0 +1,21 @@
+# Your own games on a USB stick (FAT32), in the folder "games".
+external_components:
+  # https://github.com/esphome/esphome/pull/24792
+  - source: github://pr#24792
+    components: [usb_host]
+
+usb_host:
+  enable_hubs: true
+
+storage:
+  - platform: usb_host
+    id: usb_stick
+
+filesystem:
+  - platform: fatfs
+    id: usb_stick_files
+    storage_id: usb_stick
+    vfs_path: /usb
+
+arcade:
+  directories: [/usb/games]

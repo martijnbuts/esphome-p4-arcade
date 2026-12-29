@@ -1,0 +1,22 @@
+# USB keyboard and mouse for the arcade.
+external_components:
+  # https://github.com/esphome/esphome/pull/24793
+  - source: github://pr#24793
+    components: [usb_hid]
+
+usb_host:
+  enable_hubs: true
+  # Keyboards and mice behind a USB 2.0 hub need this. It slows down a USB stick, but games are small
+  full_speed_only: true
+
+usb_hid:
+  on_key_press:
+    - lambda: id(games).key(x, true);
+  on_key_release:
+    - lambda: id(games).key(x, false);
+  on_mouse_move:
+    - lambda: id(games).mouse_move(x, y);
+  on_mouse_button_press:
+    - lambda: id(games).mouse_button(x, true);
+  on_mouse_button_release:
+    - lambda: id(games).mouse_button(x, false);

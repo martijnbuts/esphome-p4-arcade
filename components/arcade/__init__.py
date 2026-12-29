@@ -5,6 +5,8 @@ motor staat in engine.cpp, canvas.cpp en kernel.lua, zonder ESPHome, zodat de sp
 (MIT) staat in lua_core.c en lua_part*.h.
 """
 
+from pathlib import Path
+
 import esphome.codegen as cg
 import esphome.config_validation as cv
 from esphome import automation
@@ -30,6 +32,7 @@ CONF_BUILTIN = "builtin"
 CONF_DIRECTORIES = "directories"
 CONF_HEADPHONES = "headphones"
 CONF_HID_IDS = "hid_ids"
+CONF_INCLUDE_GAMES = "include_games"
 CONF_LANGUAGE = "language"
 CONF_ON_CLOSE = "on_close"
 CONF_ON_EXIT = "on_exit"
@@ -47,6 +50,16 @@ TRIGGERS = {
     CONF_ON_CLOSE: ("add_on_close_callback", []),
     CONF_ON_LAUNCH: ("add_on_launch_callback", [(cg.std_string, "x")]),
 }
+
+
+# Naast components/ in de repo. Is alleen het component gekopieerd, dan is de map er niet
+GAMES = Path(__file__).parents[2] / "games"
+
+
+def _check_games(config: ConfigType) -> ConfigType:
+    if config.get(CONF_INCLUDE_GAMES) and not (GAMES / "index.txt").is_file():
+        raise cv.Invalid(f"There are no games in {GAMES}", path=[CONF_INCLUDE_GAMES])
+    return config
 
 
 def _hid_input(value):
@@ -80,6 +93,8 @@ CONFIG_SCHEMA = cv.All(
             cv.Optional(CONF_BUILTIN, default={}): cv.Schema(
                 {cv.string_strict: cv.string_strict}
             ),
+            # De spellen uit de map games van deze repo meebouwen; een spel met dezelfde naam van url of stick gaat voor
+            cv.Optional(CONF_INCLUDE_GAMES): cv.boolean,
             # Taal zolang de speler er in het menu geen gekozen heeft
             cv.Optional(CONF_LANGUAGE, default="en"): cv.one_of("nl", "en", lower=True),
             cv.Optional(CONF_HID_IDS, default=[]): cv.ensure_list(_hid_input),
@@ -101,6 +116,7 @@ CONFIG_SCHEMA = cv.All(
         }
     ).extend(cv.COMPONENT_SCHEMA),
     esp32.only_on_variant(supported=[VARIANT_ESP32P4]),
+    _check_games,
     _use_lvgl_widgets,
 )
 
@@ -121,6 +137,10 @@ async def to_code(config: ConfigType) -> None:
     cg.add(var.set_touchscreen(await cg.get_variable(config[CONF_TOUCHSCREEN_ID])))
     for name, source in config[CONF_BUILTIN].items():
         cg.add(var.add_builtin(name, source))
+    if config.get(CONF_INCLUDE_GAMES, True) and (GAMES / "index.txt").is_file():
+        for file in (GAMES / "index.txt").read_text(encoding="utf-8").split():
+            source = (GAMES / file).read_text(encoding="utf-8")
+            cg.add(var.add_included(file.removesuffix(".lua"), source))
     for path in config[CONF_DIRECTORIES]:
         cg.add(var.add_directory(path))
     if url := config.get(CONF_URL):

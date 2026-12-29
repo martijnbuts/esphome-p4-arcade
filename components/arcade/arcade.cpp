@@ -728,7 +728,7 @@ void Arcade::log(const char *text) { ESP_LOGI(TAG, "%s", text); }
 void Arcade::launch(const char *name) { this->launch_ = name; }
 
 // Leest de spellen uit Home Assistant en van de stick of kaart. Bij dezelfde naam wint Home Assistant, en de stick
-// krijgt dan een kopie: zo werkt alles ook zonder verbinding.
+// krijgt dan een kopie: zo werkt alles ook zonder verbinding. Wat in de firmware zit vult de rest aan.
 std::vector<Cartridge> Arcade::load_cartridges_(std::string &note) {
   std::vector<Cartridge> games;
   for (const auto &builtin : this->builtins_)
@@ -843,8 +843,15 @@ std::vector<Cartridge> Arcade::load_cartridges_(std::string &note) {
         copied++;
     }
   }
-  ESP_LOGI(TAG, "%u spellen uit Home Assistant, %u van stick of kaart, %u naar de stick gekopieerd",
-           (unsigned) from_server, (unsigned) from_files, (unsigned) copied);
+  size_t from_firmware = 0;
+  for (const auto &game : this->included_) {
+    if (known(game.name) || games.size() >= MAX_GAMES)
+      continue;
+    games.push_back({game.name, game.source});
+    from_firmware++;
+  }
+  ESP_LOGI(TAG, "Spellen: %u uit Home Assistant, %u van stick of kaart (%u gekopieerd), %u uit de firmware",
+           (unsigned) from_server, (unsigned) from_files, (unsigned) copied, (unsigned) from_firmware);
   return games;
 }
 

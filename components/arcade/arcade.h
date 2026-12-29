@@ -68,6 +68,8 @@ class Arcade final : public Component, public Host {
 #endif
   void add_directory(const char *path) { this->directories_.push_back(path); }
   void add_builtin(const char *name, const char *source) { this->builtins_.push_back({name, source}); }
+  /// Spel in de firmware; een spel met dezelfde naam van de server, stick of kaart gaat voor
+  void add_included(const char *name, const char *source) { this->included_.push_back({name, source}); }
   /// Adres van een map op een webserver met de spellen en index.txt, dat hun bestandsnamen noemt
   void set_url(const char *url) { this->url_ = url; }
 
@@ -171,6 +173,7 @@ class Arcade final : public Component, public Host {
 #endif
   std::vector<const char *> directories_;
   std::vector<Builtin> builtins_;
+  std::vector<Builtin> included_;
   const char *url_{nullptr};
   int32_t volume_{256};
   uint32_t pause_timeout_{600000};
