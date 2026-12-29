@@ -1,6 +1,7 @@
 blokken.lua
 bommen.lua
 dammen.lua
+flipper.lua
 goud.lua
 grot.lua
 juwelen.lua

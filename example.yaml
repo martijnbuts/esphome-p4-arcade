@@ -1,4 +1,4 @@
-# Twenty games on a Waveshare ESP32-P4-WIFI6-Touch-LCD-7B. Fill in your Wi-Fi, install, and tap "Games" on the screen.
+# Twenty-one games on a Waveshare ESP32-P4-WIFI6-Touch-LCD-7B. Fill in your Wi-Fi, install, and tap "Games" on the screen.
 
 substitutions:
   language: en               # or nl; the menu has a button for it too

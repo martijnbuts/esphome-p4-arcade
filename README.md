@@ -1,6 +1,6 @@
 # ESP32-P4 arcade for ESPHome
 
-Twenty games for one or two players on an ESP32-P4 touch screen, as an ESPHome component. They are written in Lua and
+Twenty-one games for one or two players on an ESP32-P4 touch screen, as an ESPHome component. They are written in Lua and
 drawn at the full 1024×600 with smooth edges, light and shadow. The dashboard, Home Assistant and OTA updates keep
 working next to it.
 
@@ -11,9 +11,9 @@ screen remembers it.
 
 ## What you get
 
-- **20 games:** falling blocks, bombs, draughts, gold digging, a platformer, jewels, artillery, a dungeon, a maze, light
-  cycles, a moon lander, asteroids, a space shooter, snakes, brick breaking, tanks, tower defence, football, beach
-  volleyball and racing.
+- **21 games:** falling blocks, bombs, draughts, pinball, gold digging, a platformer, jewels, artillery, a dungeon, a
+  maze, light cycles, a moon lander, asteroids, a space shooter, snakes, brick breaking, tanks, tower defence, football,
+  beach volleyball and racing.
 - **Touch, USB keyboard and mouse, or gamepads.** Two players can share one keyboard. With gamepads, whoever presses a
   button first is player 1.
 - **Ready to play.** The games are in the firmware. Add your own without flashing: loose files on a USB stick, an SD
@@ -40,7 +40,7 @@ For the Waveshare screen above, all you need is [`example.yaml`](example.yaml):
 2. Install it. The first time goes through a USB cable, after that over Wi-Fi.
 3. Tap **Games** on the screen, or press *Open arcade* in Home Assistant.
 
-The twenty games are part of the firmware. There is nothing to copy, and they work without Home Assistant or a network.
+The games are part of the firmware. There is nothing to copy, and they work without Home Assistant or a network.
 
 `example.yaml` puts these packages together; leave out what you do not use:
 
