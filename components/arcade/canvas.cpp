@@ -70,9 +70,11 @@ static void fill_pair(uint16_t *to, int count, uint16_t even, uint16_t odd) {
 // ── Lijst ───────────────────────────────────────────────────────────────────
 
 void Canvas::reset() {
-  this->ops_.clear();
+  // Echt teruggeven, niet alleen leegmaken: anders blijft het interne geheugen in stukjes achter en past een
+  // volgende keer de speltaak er niet meer in
+  std::vector<Op>().swap(this->ops_);
   for (auto &strip : this->strips_) {
-    strip.ops.clear();
+    std::vector<uint16_t>().swap(strip.ops);
     std::fill(std::begin(strip.hashes), std::end(strip.hashes), 1);
   }
   for (Image **list : {&this->discarded_, &this->old_}) {

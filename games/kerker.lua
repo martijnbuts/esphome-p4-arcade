@@ -216,7 +216,6 @@ local function play_hero(m)
 end
 function update()
   clock = clock + 1
-  shake = math.max(0, shake - 1)
   if wait > 0 then wait = wait - 1 if wait > 40 then return end end
   local alive, ax, ay = 0, 0, 0
   for _, m in ipairs(men) do if m.hp > 0 then play_hero(m) alive = alive + 1 ax, ay = ax + m.x, ay + m.y end end
@@ -316,6 +315,8 @@ function draw()
     small = grab(0, 0, MW, MH, true)
   end
   cls(BLACK)
+  -- Hier en niet in update: ook achter het eindscherm moet het schudden ophouden
+  shake = math.max(0, shake - 1)
   local cx, cy = math.floor(camx) + (shake > 0 and rndi(-2, 2) or 0), math.floor(camy) + (shake > 0 and rndi(-2, 2) or 0)
   cam(cx, cy - OY)
   mdraw(world, tiles, 0, 0, T)

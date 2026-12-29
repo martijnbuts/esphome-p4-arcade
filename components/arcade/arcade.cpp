@@ -34,6 +34,7 @@ static constexpr uint32_t HELPER_STACK = 4096;
 static constexpr int HELPER_CORE = 1;
 static constexpr int HELPER_PRIORITY = 1;  // deelt de kern met de hoofdlus en het geluid
 static constexpr size_t TILE_BYTES = SCREEN_WIDTH * STRIP_ROWS * 2;
+static constexpr size_t SPARE_BYTES = 16384;
 static constexpr size_t AUDIO_FRAMES = SAMPLE_RATE / 50;
 static constexpr size_t MAX_GAME_SIZE = 256 * 1024;
 static constexpr size_t MAX_GAMES = 100;
@@ -99,6 +100,12 @@ void Arcade::setup() {
   if (!this->preference_.load(&this->values_))
     this->values_ = {};
   this->random_ = esp_random() | 1;
+  // Blijvend, dus nu al: tijdens het spelen gemaakt zouden ze het interne geheugen versnipperen
+  this->panel_lock_ = xSemaphoreCreateMutex();
+  this->free_tiles_ = xQueueCreate(TILES, sizeof(uint8_t));
+  this->helper_done_ = xSemaphoreCreateBinary();
+  if (this->speaker_ != nullptr)
+    this->audio_done_ = xSemaphoreCreateBinary();
   this->disable_loop();
 }
 
@@ -226,19 +233,30 @@ bool Arcade::start_() {
     }
     this->panel_ = static_cast<uint16_t *>(panel);
   }
-  if (this->panel_lock_ == nullptr)
-    this->panel_lock_ = xSemaphoreCreateMutex();
-  if (this->free_tiles_ == nullptr)
-    this->free_tiles_ = xQueueCreate(TILES, sizeof(uint8_t));
+  // De stapel van de speltaak is het grootste blok en kan niet zonder: eerst daar plaats voor houden. Een strook die
+  // niet meer past komt in PSRAM.
+  const size_t largest = heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
+  void *stack_space = heap_caps_malloc(GAME_STACK + 512, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+  int slow = 0;
   bool ok = this->panel_lock_ != nullptr && this->free_tiles_ != nullptr;
   for (auto &tile : this->tiles_) {
     tile = static_cast<uint16_t *>(
         heap_caps_aligned_alloc(128, TILE_BYTES, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA | MALLOC_CAP_8BIT));
     if (tile == nullptr) {
-      ESP_LOGW(TAG, "Te weinig intern geheugen voor een strook: die komt in PSRAM, dat is langzamer");
+      slow++;
       tile = static_cast<uint16_t *>(heap_caps_aligned_alloc(128, TILE_BYTES, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
     }
     ok &= tile != nullptr;
+  }
+  // Tijdens het eerste spel maakt onder andere de geluidsuitvoer buffers die blijven staan. Die komen achter dit
+  // blok; zo is de volgende keer het gat ruim genoeg, ook als er intussen iets kleins in terechtkwam.
+  this->spare_ = heap_caps_malloc(SPARE_BYTES, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA | MALLOC_CAP_8BIT);
+  if (slow > 0) {
+    ESP_LOGW(TAG, "Te weinig intern geheugen (grootste blok %u): %d van %d stroken in PSRAM, dat is veel langzamer",
+             (unsigned) largest, slow, TILES);
+  } else {
+    ESP_LOGI(TAG, "Stroken in intern geheugen; grootste blok was %u, reserve %s", (unsigned) largest,
+             this->spare_ != nullptr ? "ja" : "nee");
   }
   ppa_client_config_t config = {};
   config.oper_type = PPA_OPERATION_SRM;
@@ -256,6 +274,7 @@ bool Arcade::start_() {
     ok = ok && ppa_register_client(&config, &client) == ESP_OK &&
          ppa_client_register_event_callbacks(client, &callbacks) == ESP_OK;
   }
+  heap_caps_free(stack_space);
   if (!ok) {
     ESP_LOGE(TAG, "Te weinig geheugen voor het beeld (grootste blok intern %u, voor DMA %u)",
              (unsigned) heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL),
@@ -285,7 +304,8 @@ bool Arcade::start_() {
   this->state_ = State::STATE_RUNNING;
   if (xTaskCreatePinnedToCore(Arcade::game_task, "arcade", GAME_STACK, this, GAME_PRIORITY, nullptr, GAME_CORE) !=
       pdPASS) {
-    ESP_LOGE(TAG, "Te weinig geheugen voor de speltaak");
+    ESP_LOGE(TAG, "Te weinig geheugen voor de speltaak (grootste blok intern %u)",
+             (unsigned) heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT));
     this->show_message_(this->text_("Te weinig geheugen", "Not enough memory"));
     this->state_ = State::STATE_IDLE;
     this->release_();
@@ -304,6 +324,8 @@ void Arcade::release_() {
     heap_caps_free(tile);
     tile = nullptr;
   }
+  heap_caps_free(this->spare_);
+  this->spare_ = nullptr;
 }
 
 void Arcade::set_paused_(bool paused) {
@@ -400,7 +422,11 @@ void Arcade::loop() {
     if (this->restart_) {
       this->restart_ = false;
       this->release_();
-      this->start_();
+      // De stapel van de vorige speltaak komt pas vrij als de ruimtaak van die kern aan de beurt is geweest
+      this->set_timeout(LAUNCH_ID, 100, [this]() {
+        if (this->state_ == State::STATE_IDLE && this->screen_ != nullptr && !this->leaving_)
+          this->start_();
+      });
     } else if (this->screen_ != nullptr && !this->leaving_) {
       if (this->launch_.empty()) {
         this->exit_callback_.call();
@@ -418,7 +444,9 @@ void Arcade::loop() {
   }
   if (this->screen_ == nullptr && !this->values_changed_) {
     this->release_();
-    ESP_LOGI(TAG, "Opgeruimd; vrij: intern %u, PSRAM %u", (unsigned) heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
+    ESP_LOGI(TAG, "Opgeruimd; vrij: intern %u (grootste blok %u), PSRAM %u",
+             (unsigned) heap_caps_get_free_size(MALLOC_CAP_INTERNAL),
+             (unsigned) heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL),
              (unsigned) heap_caps_get_free_size(MALLOC_CAP_SPIRAM));
     this->disable_loop();
   }
@@ -943,8 +971,6 @@ void Arcade::play_() {
 void Arcade::game_task(void *arg) {
   auto *self = static_cast<Arcade *>(arg);
   if (self->speaker_ != nullptr) {
-    if (self->audio_done_ == nullptr)
-      self->audio_done_ = xSemaphoreCreateBinary();
     self->audio_run_ = true;
     if (self->audio_done_ == nullptr || xTaskCreatePinnedToCore(Arcade::audio_task, "arcade_audio", AUDIO_STACK, self,
                                                                 AUDIO_PRIORITY, nullptr, AUDIO_CORE) != pdPASS) {
@@ -952,8 +978,6 @@ void Arcade::game_task(void *arg) {
       self->audio_run_ = false;
     }
   }
-  if (self->helper_done_ == nullptr)
-    self->helper_done_ = xSemaphoreCreateBinary();
   self->helper_stop_ = false;
   if (self->helper_done_ == nullptr || xTaskCreatePinnedToCore(Arcade::helper_task, "arcade_hulp", HELPER_STACK, self,
                                                                HELPER_PRIORITY, &self->helper_, HELPER_CORE) != pdPASS) {

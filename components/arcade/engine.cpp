@@ -859,7 +859,8 @@ void Engine::end() {
     lua_close(this->lua_);
   this->lua_ = nullptr;
   this->canvas_.reset();
-  this->cartridges_.clear();
+  std::vector<Cartridge>().swap(this->cartridges_);
+  decltype(this->particles_)().swap(this->particles_);
   this->silence_ = true;
 }
 

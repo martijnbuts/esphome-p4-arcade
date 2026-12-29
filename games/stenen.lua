@@ -101,7 +101,6 @@ local function give(bat, k)
 end
 function update()
   clock = clock + 1
-  if shake > 0 then shake = shake - 1 end
   if wait > 0 then wait = wait - 1 end
   if shield then shield = shield - 1 if shield <= 0 then shield = nil end end
   for _, b in ipairs(bats) do
@@ -216,7 +215,8 @@ function draw()
     back, back_of = grab(), stage
   end
   spr(back, 0, 0)
-  if shake > 0 then cam(rndi(-3, 3), rndi(-2, 2)) end
+  -- Aftellen in draw: ook achter het eindscherm moet het schudden ophouden
+  if shake > 0 then shake = shake - 1 cam(rndi(-3, 3), rndi(-2, 2)) end
   rectf(0, 24, 8, H, SLATE) rectf(W - 8, 24, 8, H, SLATE) rectf(7, 26, 1, H, GREY) rectf(W - 8, 26, 1, H, GREY)
   for _, b in ipairs(bricks) do
     local c = b.color

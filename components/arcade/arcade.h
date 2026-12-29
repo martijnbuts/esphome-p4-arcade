@@ -175,6 +175,7 @@ class Arcade final : public Component, public Host {
 
   Engine engine_{this};
   uint16_t *tiles_[TILES]{};
+  void *spare_{nullptr};  // houdt het gat voor de volgende keer ruim genoeg
   QueueHandle_t free_tiles_{nullptr};
   uint32_t hashes_[STRIPS][CELLS]{};  // van de vakken die op het paneel staan; 0 = onbekend
   // Vakken naast elkaar in een strook, die in een keer getekend worden
