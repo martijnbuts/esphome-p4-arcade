@@ -1,14 +1,38 @@
 -- titel: Kerkeravontuur
+-- titel.en: Dungeon Quest
 -- tekst: Verken tien verdiepingen vol monsters, schatten en een eindbaas.
+-- tekst.en: Explore ten floors full of monsters, treasure and a final boss.
 -- icoon: .......l ......ll .....ll. .4..ll.. .44ll... ..44.... .4.44... 4....4..
 -- kleur: 2
 -- spelers: 1 of 2 spelers
+translations = {en = {
+  ['Z'] = 'S',
+  ['Lopen met de stick. A = zwaard, B = pijl of vuurbal, X = drankje, L of R = rollen.'] = 'Walk with the stick. A = sword, B = arrow or fireball, X = potion, L or R = roll.',
+  ['Zoek de sleutel, open de trap en daal af. Elke kerker is anders.'] = 'Find the key, open the stairs and go down. Every dungeon is different.',
+  ['Goud telt als punten. Bij de smid (hamer) koop je met A een verbetering.'] = 'Gold counts as points. At the smith (hammer) you buy an upgrade with A.',
+  ['Scherper zwaard'] = 'Sharper sword',
+  ['Sterker harnas'] = 'Stronger armour',
+  ['Meer pijlen'] = 'More arrows',
+  ['Te weinig goud'] = 'Not enough gold',
+  ['Sleutel!'] = 'Key!',
+  ['Drankje'] = 'Potion',
+  ['Slag +2'] = 'Strike +2',
+  ['Leven +10'] = 'Health +10',
+  ['Weer op de been'] = 'Back on your feet',
+  ['Verdieping '] = 'Floor ',
+  ['De kerker is bevrijd!'] = 'The dungeon is free!',
+  ['Eerst de baas!'] = 'The boss first!',
+  ['Op slot: zoek de sleutel'] = 'Locked: find the key',
+  ['Laag '] = 'Floor ',
+  ['Kerkerheer'] = 'Dungeon lord',
+}}
+
 info = {
-  modes = {'1 speler', '2 spelers samen'}, players = {1, 2},
-  levels = {'Makkelijk', 'Gewoon', 'Moeilijk'}, level = 1,
-  help = {'Lopen met de stick. A = zwaard, B = pijl of vuurbal, X = drankje, L of R = rollen.',
-    'Zoek de sleutel, open de trap en daal af. Elke kerker is anders.',
-    'Goud telt als punten. Bij de smid (hamer) koop je met A een verbetering.'}}
+  modes = {tr'1 speler', tr'2 spelers samen'}, players = {1, 2},
+  levels = {tr'Makkelijk', tr'Gewoon', tr'Moeilijk'}, level = 1,
+  help = {tr'Lopen met de stick. A = zwaard, B = pijl of vuurbal, X = drankje, L of R = rollen.',
+    tr'Zoek de sleutel, open de trap en daal af. Elke kerker is anders.',
+    tr'Goud telt als punten. Bij de smid (hamer) koop je met A een verbetering.'}}
 local T, MW, MH, OY = 20, 52, 36, 22
 local FLOOR, WALL, DOOR, STAIRS, VOID, SPIKE = 1, 2, 3, 4, 0, 5
 local world, men, foes, shots, things, floor_n, gold, clock, level, mode, camx, camy, wait, tiles, rooms, key, texts, boss, seen, shake, small
@@ -150,9 +174,9 @@ local function play_hero(m)
       if gold >= shop.cost then
         gold = gold - shop.cost shop.cost = math.floor(shop.cost * 1.6)
         local k = rndi(1, 3)
-        if k == 1 then m.dmg = m.dmg + 4 note(m.x, m.y - 20, 'Scherper zwaard', YELLOW) elseif k == 2 then m.max = m.max + 25 m.hp = m.max note(m.x, m.y - 20, 'Sterker harnas', YELLOW) else m.arrows = m.arrows + 1 note(m.x, m.y - 20, 'Meer pijlen', YELLOW) end
+        if k == 1 then m.dmg = m.dmg + 4 note(m.x, m.y - 20, tr'Scherper zwaard', YELLOW) elseif k == 2 then m.max = m.max + 25 m.hp = m.max note(m.x, m.y - 20, tr'Sterker harnas', YELLOW) else m.arrows = m.arrows + 1 note(m.x, m.y - 20, tr'Meer pijlen', YELLOW) end
         sfx(0, 500, 1500, 300, 0.4)
-      else note(m.x, m.y - 20, 'Te weinig goud', RED) sfx(2, 150, 100, 100, 0.3) end
+      else note(m.x, m.y - 20, tr'Te weinig goud', RED) sfx(2, 150, 100, 100, 0.3) end
     else
       m.swing, m.hitset = 15, {}
       sfx(3, 1800, 700, 90, 0.35)
@@ -179,13 +203,13 @@ local function play_hero(m)
       if t.kind == 'goud' then gold = gold + rndi(3, 6) + floor_n sfx(1, 1100, 1500, 50, 0.25) return true
       elseif t.kind == 'hart' then if m.hp < m.max then m.hp = math.min(m.max, m.hp + 20) note(m.x, m.y - 16, '+20', LIME) sfx(1, 600, 1000, 100, 0.4) return true end
       elseif t.kind == 'drank' then m.potions = m.potions + 1 sfx(1, 600, 1000, 100, 0.4) return true
-      elseif t.kind == 'sleutel' then key = true note(m.x, m.y - 18, 'Sleutel!', YELLOW) sfx(0, 600, 1400, 300, 0.4) return true
+      elseif t.kind == 'sleutel' then key = true note(m.x, m.y - 18, tr'Sleutel!', YELLOW) sfx(0, 600, 1400, 300, 0.4) return true
       elseif t.kind == 'kist' and not t.open then
         t.open = true
         burst(sx(t.x), sy(t.y), 20, YELLOW, 2, 30, 0.05) sfx(0, 400, 1200, 250, 0.4)
         local r = rnd()
         if r < 0.45 then for _ = 1, 6 do things[#things + 1] = {kind = 'goud', x = t.x + rnd(36) - 18, y = t.y + 12 + rnd(12)} end
-        elseif r < 0.7 then m.potions = m.potions + 1 note(t.x, t.y - 14, 'Drankje', LIME) elseif r < 0.86 then m.dmg = m.dmg + 2 note(t.x, t.y - 14, 'Slag +2', YELLOW) else m.max = m.max + 10 m.hp = m.hp + 10 note(t.x, t.y - 14, 'Leven +10', LIME) end
+        elseif r < 0.7 then m.potions = m.potions + 1 note(t.x, t.y - 14, tr'Drankje', LIME) elseif r < 0.86 then m.dmg = m.dmg + 2 note(t.x, t.y - 14, tr'Slag +2', YELLOW) else m.max = m.max + 10 m.hp = m.hp + 10 note(t.x, t.y - 14, tr'Leven +10', LIME) end
       end
     end
   end)
@@ -200,10 +224,10 @@ function update()
     if m.hp <= 0 and alive > 0 then
       -- De ander kan helpen door even naast je te staan
       local o = men[3 - m.i]
-      if o and dist(o.x, o.y, m.x, m.y) < 18 then m.help = (m.help or 0) + 1 if m.help > 100 then m.hp, m.help, m.hurt = m.max // 2, 0, 90 note(m.x, m.y - 16, 'Weer op de been', LIME) sfx(1, 400, 1200, 300, 0.4) end else m.help = 0 end
+      if o and dist(o.x, o.y, m.x, m.y) < 18 then m.help = (m.help or 0) + 1 if m.help > 100 then m.hp, m.help, m.hurt = m.max // 2, 0, 90 note(m.x, m.y - 16, tr'Weer op de been', LIME) sfx(1, 400, 1200, 300, 0.4) end else m.help = 0 end
     end
   end
-  if alive == 0 then finish('Verslagen', gold + (floor_n - 1) * 250, 'Verdieping ' .. floor_n) return end
+  if alive == 0 then finish(tr'Verslagen', gold + (floor_n - 1) * 250, tr'Verdieping ' .. floor_n) return end
   if alive == 2 then
     -- Bij elkaar blijven: allebei in beeld
     local a, b = men[1], men[2]
@@ -215,9 +239,9 @@ function update()
       if (key or floor_n % 5 == 0) and not boss then
         floor_n = floor_n + 1
         sfx(0, 600, 200, 500, 0.4)
-        if floor_n > 10 then finish('De kerker is bevrijd!', gold + 5000) return end
+        if floor_n > 10 then finish(tr'De kerker is bevrijd!', gold + 5000) return end
         build() return
-      elseif clock % 60 == 0 then note(m.x, m.y - 20, boss and 'Eerst de baas!' or 'Op slot: zoek de sleutel', ORANGE) end
+      elseif clock % 60 == 0 then note(m.x, m.y - 20, boss and tr'Eerst de baas!' or tr'Op slot: zoek de sleutel', ORANGE) end
     end
   end
   for y = -5, 5 do for x = -7, 7 do for _, m in ipairs(men) do if clock % 6 == m.i and x * x + y * y < 50 then mset(seen, m.x // T + x, m.y // T + y, 1) end end end end
@@ -338,15 +362,15 @@ function draw()
     local x = i == 1 and 6 or 330
     rectf(x, 4, 90, 7, DARK) rectf(x, 4, 90 * m.hp / m.max, 7, m.hp < m.max * 0.3 and RED or i == 1 and P1 or P2) text(m.hp, x + 45, 2, WHITE, 1, 1, BLACK)
     rectf(x, 14, 90, 3, DARK) rectf(x, 14, 0.9 * m.mana, 3, CYAN)
-    circf(x + 100, 12, 4, CORAL) text(m.potions, x + 108, 5, WHITE) text('Z' .. m.dmg, x + 124, 5, SILVER)
+    circf(x + 100, 12, 4, CORAL) text(m.potions, x + 108, 5, WHITE) text(tr'Z' .. m.dmg, x + 124, 5, SILVER)
   end
-  circf(204, 11, 4, GOLD) text(gold, 212, 5, YELLOW) text('Laag ' .. floor_n, 256, 5, WHITE)
+  circf(204, 11, 4, GOLD) text(gold, 212, 5, YELLOW) text(tr'Laag ' .. floor_n, 256, 5, WHITE)
   if key then circ(306, 9, 3, YELLOW) rectf(309, 8, 8, 2, YELLOW) end
-  if boss then local m, d = nearest(boss.x, boss.y) if d < 280 then rectf(106, 284, 300, 8, BLACK) rectf(107, 285, 298 * math.max(0, boss.hp) / boss.full, 6, RED) ctext('Kerkerheer', 270, WHITE, 1, BLACK) end end
+  if boss then local m, d = nearest(boss.x, boss.y) if d < 280 then rectf(106, 284, 300, 8, BLACK) rectf(107, 285, 298 * math.max(0, boss.hp) / boss.full, 6, RED) ctext(tr'Kerkerheer', 270, WHITE, 1, BLACK) end end
   -- Kaartje rechtsonder
   if not boss then
     spr(small, W - MW - 6, H - MH - 4)
     for _, m in ipairs(men) do rectf(W - MW - 7 + m.x // T, H - MH - 5 + m.y // T, 2, 2, m.i == 1 and P1 or P2) end
   end
-  if wait > 0 then ctext('Verdieping ' .. floor_n, 110, WHITE, 3, BLACK) end
+  if wait > 0 then ctext(tr'Verdieping ' .. floor_n, 110, WHITE, 3, BLACK) end
 end

@@ -1,19 +1,36 @@
 -- titel: Strandvolley
+-- titel.en: Beach Volley
 -- tekst: Spring, smash en win de set. Eén tegen één of samen tegen twee.
+-- tekst.en: Jump, smash and win the set. One on one, or together against two.
 -- icoon: ....lll. ...lilil ...lllll ....lll. ..a..... .aaa..5. aaaaa555 aaaaa555
 -- kleur: 6
 -- spelers: 1 of 2 spelers
+translations = {en = {
+  ['Lopen met de stick, A of omhoog = springen, B in de lucht = smash.'] = 'Walk with the stick, A or up = jump, B in the air = smash.',
+  ['Je mag de bal drie keer raken. Eerste met 11 punten wint de set, met 2 verschil.'] = 'You may touch the ball three times. First to 11 points wins the set, by 2.',
+  ['Elke set een ander strand: maan, wind en een hoog net. Wie wint er 2 sets?'] = 'Another beach every set: moon, wind and a high net. Who wins 2 sets?',
+  ['Strand'] = 'Beach',
+  ['Winderig duin'] = 'Windy dune',
+  ['Op de maan'] = 'On the moon',
+  ['Set voor '] = 'Set for the ',
+  ['links'] = 'left',
+  ['rechts'] = 'right',
+  ['Vier keer geraakt'] = 'Touched four times',
+  ['Punt rechts'] = 'Point right',
+  ['Punt links'] = 'Point left',
+}}
+
 info = {
-  modes = {'1 tegen het scherm', '2 tegen elkaar', '2 samen tegen 2'}, players = {1, 2, 2},
-  levels = {'Makkelijk', 'Gewoon', 'Moeilijk'}, level = 2,
-  help = {'Lopen met de stick, A of omhoog = springen, B in de lucht = smash.',
-    'Je mag de bal drie keer raken. Eerste met 11 punten wint de set, met 2 verschil.',
-    'Elke set een ander strand: maan, wind en een hoog net. Wie wint er 2 sets?'}}
+  modes = {tr'1 tegen het scherm', tr'2 tegen elkaar', tr'2 samen tegen 2'}, players = {1, 2, 2},
+  levels = {tr'Makkelijk', tr'Gewoon', tr'Moeilijk'}, level = 2,
+  help = {tr'Lopen met de stick, A of omhoog = springen, B in de lucht = smash.',
+    tr'Je mag de bal drie keer raken. Eerste met 11 punten wint de set, met 2 verschil.',
+    tr'Elke set een ander strand: maan, wind en een hoog net. Wie wint er 2 sets?'}}
 local FLOOR, NET = 268, 256
 local men, ball, score, sets, clock, mode, level, wait, server, touches, side_, place, trail
 local PLACES = {
-  {name = 'Strand', g = 0.13, net = 178, sky = {SKY, SKIN}, sand = TAN}, {name = 'Winderig duin', g = 0.13, net = 178, wind = true, sky = {SILVER, ICE}, sand = GOLD},
-  {name = 'Op de maan', g = 0.075, net = 160, sky = {BLACK, INDIGO}, sand = SILVER}}
+  {name = tr'Strand', g = 0.13, net = 178, sky = {SKY, SKIN}, sand = TAN}, {name = tr'Winderig duin', g = 0.13, net = 178, wind = true, sky = {SILVER, ICE}, sand = GOLD},
+  {name = tr'Op de maan', g = 0.075, net = 160, sky = {BLACK, INDIGO}, sand = SILVER}}
 local function man(i, team, player, x, color) return {i = i, team = team, player = player, x = x, home = x, y = FLOOR, vx = 0, vy = 0, r = 20, color = color} end
 local function serve(team)
   ball = {x = team == 1 and 110 or W - 110, y = 140, vx = 0, vy = 0, spin = 0, wait = true}
@@ -39,11 +56,11 @@ local function point(team, why)
     sets[w] = sets[w] + 1
     if sets[w] == 2 then
       local won = w == 1
-      finish(mode == 2 and (won and 'Blauw wint!' or 'Oranje wint!') or won and 'Gewonnen!' or 'Verloren',
+      finish(mode == 2 and (won and tr'Blauw wint!' or tr'Oranje wint!') or won and tr'Gewonnen!' or tr'Verloren',
         mode ~= 2 and won and level * 100 + (sets[1] - sets[2]) * 50 + math.abs(a - b) or nil, 'Sets ' .. sets[1] .. ' - ' .. sets[2])
       return
     end
-    message = 'Set voor ' .. (w == 1 and 'links' or 'rechts') message_t = 120
+    message = tr'Set voor ' .. (w == 1 and tr'links' or tr'rechts') message_t = 120
     score = {0, 0}
     place = PLACES[sets[1] + sets[2] + 1]
   end
@@ -134,7 +151,7 @@ function update()
         sfx(1, 420, 560, 70, 0.4)
       end
       b.x, b.y = m.x + nx * (m.r + 11), m.y - 24 + ny * (m.r + 11)
-      if touches > 3 then point(3 - m.team, 'Vier keer geraakt') return end
+      if touches > 3 then point(3 - m.team, tr'Vier keer geraakt') return end
     end
   end
   -- Het net: een paal met een ronde bovenkant
@@ -151,7 +168,7 @@ function update()
   end
   if b.y > FLOOR - 9 then
     burst(b.x, FLOOR, 16, place.sand, 2, 30, 0.1)
-    point(b.x < NET and 2 or 1, b.x < NET and 'Punt rechts' or 'Punt links')
+    point(b.x < NET and 2 or 1, b.x < NET and tr'Punt rechts' or tr'Punt links')
   end
 end
 local back, back_of

@@ -3,11 +3,12 @@
 A game is one Lua 5.4 file. Numbers are 32 bits. Add its name to `index.txt` and reopen the arcade.
 
 ```lua
--- titel: Example
--- tekst: One line for the menu.
--- icoon: ..rr.. .rrrr. rrllrr rrllrr .rrrr. ..rr..
--- kleur: 16
--- spelers: 1 speler
+-- title: Example
+-- title.nl: Voorbeeld
+-- text: One line for the menu.
+-- icon: ..rr.. .rrrr. rrllrr rrllrr .rrrr. ..rr..
+-- color: 16
+-- players: 1 player
 info = {modes = {'1 speler'}, players = {1}, levels = {'Easy', 'Hard'}, help = {'Move with the stick, jump with A.'}}
 local x, time
 
@@ -25,8 +26,7 @@ function draw()                                        -- only draw; never chang
 end
 ```
 
-The keys in the first lines are fixed: `titel` (title), `tekst` (text), `icoon` (icon), `kleur` (colour 0-31) and
-`spelers` (players).
+The first lines are for the menu. The Dutch keys `titel`, `tekst`, `icoon`, `kleur` and `spelers` work too.
 
 `info.touch = true`: the game handles touch itself; otherwise buttons appear on the screen when there is no gamepad.
 `info.low = true`: a lower score is better. `info.level`: the level that is selected at first.
@@ -68,6 +68,20 @@ ICE WHITE SILVER MAUVE GREY DARK PURPLE RED CORAL PINK MOSS GOLD`, and `P1` and 
   also gets finer gradients. One full background takes 1.2 MB; all pictures together may take 8 MB.
 - For a shape you use often: `cls(CLEAR)`, draw it, `grab(0, 0, w, h, true)`. After that only `spr`.
 - Only what moves costs time. A large `glow` that changes every frame is the most expensive thing you can draw.
+
+## Languages
+
+Put `tr` before a text that has to be translated, and give the translations at the top of the file:
+
+```lua
+translations = {nl = {['Game over'] = 'Einde', ['Wave '] = 'Golf '}}
+...
+text(tr'Wave ' .. wave, 10, 5, WHITE)
+```
+
+A text without a translation is shown as it is. Titles and descriptions get a language in the first lines, such as
+`title.nl`. `lang()` gives the current language. A new language has to be added to `LANGUAGES` and `shared` in
+`components/arcade/kernel.lua` too, for the menu.
 
 ## Input and sound
 

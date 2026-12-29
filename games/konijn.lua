@@ -1,14 +1,24 @@
 -- titel: Konijnentuin
+-- titel.en: Rabbit Garden
 -- tekst: Eet alle zaadjes in de heggendoolhof en ontwijk de dolle maairobots.
+-- tekst.en: Eat all seeds in the hedge maze and dodge the mad mowing robots.
 -- icoon: .l...l.. .lm..lm. .lm..lm. .llllll. ll0ll0ll lllkklll .llllll. ..llll..
 -- kleur: 12
 -- spelers: 1 of 2 spelers
+translations = {en = {
+  ['2 om de punten'] = '2 for the points',
+  ['Stuur met de stick of pijltjes. Eet alle zaadjes om naar de volgende tuin te gaan.'] = 'Steer with the stick or arrows. Eat all seeds to go to the next garden.',
+  ['Een wortel geeft je reuzenkracht: dan kun je de robots omver lopen voor punten.'] = 'A carrot makes you super strong: run the robots over for points.',
+  ['A = sprint, je energie vult zich met zaadjes. Elke tuin is anders.'] = 'A = sprint, seeds refill your energy. Every garden is different.',
+  ['Tuin '] = 'Garden ',
+}}
+
 info = {
-  modes = {'1 speler', '2 spelers samen', '2 om de punten'}, players = {1, 2, 2},
-  levels = {'Makkelijk', 'Gewoon', 'Moeilijk'}, level = 2,
-  help = {'Stuur met de stick of pijltjes. Eet alle zaadjes om naar de volgende tuin te gaan.',
-    'Een wortel geeft je reuzenkracht: dan kun je de robots omver lopen voor punten.',
-    'A = sprint, je energie vult zich met zaadjes. Elke tuin is anders.'}}
+  modes = {tr'1 speler', tr'2 spelers samen', tr'2 om de punten'}, players = {1, 2, 2},
+  levels = {tr'Makkelijk', tr'Gewoon', tr'Moeilijk'}, level = 2,
+  help = {tr'Stuur met de stick of pijltjes. Eet alle zaadjes om naar de volgende tuin te gaan.',
+    tr'Een wortel geeft je reuzenkracht: dan kun je de robots omver lopen voor punten.',
+    tr'A = sprint, je energie vult zich met zaadjes. Elke tuin is anders.'}}
 local C, MW, MH, OX, OY = 14, 35, 19, 11, 26
 local grid, men, ghosts, stage, score, lives, clock, dots, scared, chain, wait, mode, level, fruit, deadt
 local DX, DY = {1, 0, -1, 0}, {0, 1, 0, -1}
@@ -136,8 +146,8 @@ function update()
     deadt = deadt - 1
     if deadt <= 0 then
       if lives <= 0 then
-        if mode == 3 then local a, b = men[1].score, men[2].score finish(a == b and 'Gelijk!' or a > b and 'Blauw wint!' or 'Oranje wint!', nil, a .. ' - ' .. b)
-        else finish('Einde', score, 'Tuin ' .. stage) end
+        if mode == 3 then local a, b = men[1].score, men[2].score finish(a == b and tr'Gelijk!' or a > b and tr'Blauw wint!' or tr'Oranje wint!', nil, a .. ' - ' .. b)
+        else finish(tr'Einde', score, tr'Tuin ' .. stage) end
         return
       end
       place()
@@ -262,8 +272,8 @@ function draw()
   parts()
   hud(22)
   if mode == 3 then text(men[1].score, 8, 5, P1) text(men[2].score, W - 8, 5, P2, 1, 2) else text(score, 8, 5, WHITE) end
-  ctext('Tuin ' .. stage, 5, SILVER)
+  ctext(tr'Tuin ' .. stage, 5, SILVER)
   for i = 1, lives do spr(RABBIT[1][1], 146 + i * 13, 5) end
   for i, m in ipairs(men) do local x = mode == 3 and (i == 1 and 70 or 380) or 330 + i * 60 rectf(x, 9, 50, 4, DARK) rectf(x, 9, m.energy / 2, 4, i == 1 and P1 or P2) end
-  if wait > 0 then ctext('Klaar?', 170, YELLOW, 2, BLACK) end
+  if wait > 0 then ctext(tr'Klaar?', 170, YELLOW, 2, BLACK) end
 end

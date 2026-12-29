@@ -1,25 +1,41 @@
 -- titel: Zolderrace
+-- titel.en: Attic Race
 -- tekst: Racen van bovenaf op zes banen, met turbo, olie en een kampioenschap.
+-- tekst.en: Top-down racing on six tracks, with turbo, oil and a championship.
 -- icoon: ..1rr1.. ..rrrr.. ..riir.. 11rrrr11 11rrrr11 ..rrrr.. 11rllr11 11rrrr11
 -- kleur: 27
 -- spelers: 1 of 2 spelers
+translations = {en = {
+  ['Links en rechts sturen. A = gas, B = remmen en achteruit, X of R = turbo.'] = 'Left and right steer. A = throttle, B = brake and reverse, X or R = turbo.',
+  ['Pijlen op de weg geven snelheid, olie laat je slippen, gras remt af.'] = 'Arrows on the road give speed, oil makes you slip, grass slows you down.',
+  ['Zes banen van 4 rondes. Punten: 10, 7, 4 en 2.'] = 'Six tracks of 4 laps. Points: 10, 7, 4 and 2.',
+  ['Rondje zolder'] = 'Attic loop',
+  ['Boonbaan'] = 'Bean track',
+  ['De acht'] = 'The eight',
+  ['Slingerdijk'] = 'Winding dike',
+  ['Haarspeld'] = 'Hairpin',
+  ['Vuurtoren'] = 'Lighthouse',
+  ['Kampioen!'] = 'Champion!',
+  ['Uitslag'] = 'Results',
+}}
+
 info = {
-  modes = {'1 speler', '2 spelers'}, players = {1, 2},
-  levels = {'Rustig', 'Gewoon', 'Snel'}, level = 1,
-  help = {'Links en rechts sturen. A = gas, B = remmen en achteruit, X of R = turbo.',
-    'Pijlen op de weg geven snelheid, olie laat je slippen, gras remt af.',
-    'Zes banen van 4 rondes. Punten: 10, 7, 4 en 2.'}}
+  modes = {tr'1 speler', tr'2 spelers'}, players = {1, 2},
+  levels = {tr'Rustig', tr'Gewoon', tr'Snel'}, level = 1,
+  help = {tr'Links en rechts sturen. A = gas, B = remmen en achteruit, X of R = turbo.',
+    tr'Pijlen op de weg geven snelheid, olie laat je slippen, gras remt af.',
+    tr'Zes banen van 4 rondes. Punten: 10, 7, 4 en 2.'}}
 local TRACKS = {
-  {'Rondje zolder', {90, 70, 256, 48, 420, 70, 465, 150, 420, 240, 256, 262, 90, 240, 46, 150}},
-  {'Boonbaan', {80, 80, 180, 50, 260, 100, 340, 50, 440, 80, 460, 180, 400, 255, 260, 215, 120, 255, 50, 180}},
-  {'De acht', {90, 60, 200, 80, 300, 200, 420, 250, 468, 170, 420, 70, 310, 90, 200, 215, 90, 250, 42, 160}},
-  {'Slingerdijk', {60, 60, 150, 50, 170, 130, 250, 150, 280, 60, 380, 48, 460, 90, 450, 170, 360, 180, 340, 255, 210, 262, 160, 210, 60, 240, 45, 150}},
-  {'Haarspeld', {60, 50, 440, 50, 468, 85, 430, 118, 170, 112, 135, 145, 170, 178, 430, 175, 468, 215, 430, 255, 70, 258, 42, 215, 42, 95}},
-  {'Vuurtoren', {70, 120, 110, 50, 200, 60, 230, 130, 300, 120, 330, 50, 430, 55, 466, 130, 420, 190, 455, 250, 350, 262, 280, 205, 190, 262, 80, 250, 45, 190}}}
+  {tr'Rondje zolder', {90, 70, 256, 48, 420, 70, 465, 150, 420, 240, 256, 262, 90, 240, 46, 150}},
+  {tr'Boonbaan', {80, 80, 180, 50, 260, 100, 340, 50, 440, 80, 460, 180, 400, 255, 260, 215, 120, 255, 50, 180}},
+  {tr'De acht', {90, 60, 200, 80, 300, 200, 420, 250, 468, 170, 420, 70, 310, 90, 200, 215, 90, 250, 42, 160}},
+  {tr'Slingerdijk', {60, 60, 150, 50, 170, 130, 250, 150, 280, 60, 380, 48, 460, 90, 450, 170, 360, 180, 340, 255, 210, 262, 160, 210, 60, 240, 45, 150}},
+  {tr'Haarspeld', {60, 50, 440, 50, 468, 85, 430, 118, 170, 112, 135, 145, 170, 178, 430, 175, 468, 215, 430, 255, 70, 258, 42, 215, 42, 95}},
+  {tr'Vuurtoren', {70, 120, 110, 50, 200, 60, 230, 130, 300, 120, 330, 50, 430, 55, 466, 130, 420, 190, 455, 250, 350, 262, 280, 205, 190, 262, 80, 250, 45, 190}}}
 local THEMES = {{GREEN, LIME}, {MOSS, TAN}, {TEAL, GREEN}, {OLIVE, MOSS}, {MUD, GOLD}, {OCEAN, TEAL}}
 local R = 21
 local COL = {SKY, ORANGE, LIME, PINK}
-local NAMES = {'Blauw', 'Oranje', 'Groen', 'Roze'}
+local NAMES = {tr'Blauw', tr'Oranje', tr'Groen', tr'Roze'}
 local CAR = {}
 for i, c in ipairs(COL) do CAR[i] = sprite('...11..11.... .aaaaaaaaaa.. aabbiiaaiib88 aabbiiaaaibaa aabbiiaaaibaa aabbiiaaiib88 .aaaaaaaaaa.. ...11..11....', {[10] = c, [11] = mixc(c, BLACK, 0.4)}) end
 local path, road, cars, track, back, clock, mode, level, wait, pads, oil, marks, order, points, over_, LAPS
@@ -162,7 +178,7 @@ function update()
         track = #TRACKS
         local w = 1
         for i = 2, 4 do if points[i] > points[w] then w = i end end
-        finish(w == 1 and mode == 1 and 'Kampioen!' or NAMES[w] .. ' is kampioen', points[1] * 10, points[1] .. ' - ' .. points[2] .. ' - ' .. points[3] .. ' - ' .. points[4])
+        finish(w == 1 and mode == 1 and tr'Kampioen!' or NAMES[w] .. ' is kampioen', points[1] * 10, points[1] .. ' - ' .. points[2] .. ' - ' .. points[3] .. ' - ' .. points[4])
       else load_track() end
     end
   end
@@ -221,7 +237,7 @@ function draw()
   table.sort(rank, function(a, b) return (a.done or 9) * -10000 + a.passed > (b.done or 9) * -10000 + b.passed end)
   for p, c in ipairs(rank) do
     local x = 6 + (p - 1) * 84
-    text(p .. '.', x, 4, SILVER) text(NAMES[c.i], x + 14, 4, COL[c.i]) text(math.min(LAPS, c.lap + 1) .. '/' .. LAPS, x + 54, 4, WHITE)
+    text(p .. '.', x, 4, SILVER) text(NAMES[c.i], x + 14, 4, COL[c.i]) text(math.min(LAPS, c.lap + 1) .. '/' .. LAPS, x + 57, 4, WHITE)
   end
   for i = 1, mode do rectf(W - 62 * i, 7, 56, 6, DARK) rectf(W - 62 * i, 7, cars[mode - i + 1].turbo * 0.56, 6, COL[mode - i + 1]) end
   if wait > 0 then
@@ -233,7 +249,7 @@ function draw()
   if over_ and results then
     shade(0, 0, W, H, BLACK, 0.5)
     box(136, 70, 240, 150, NAVY, 8)
-    ctext('Uitslag', 80, WHITE, 2)
+    ctext(tr'Uitslag', 80, WHITE, 2)
     for p, i in ipairs(results) do text(p .. '.  ' .. NAMES[i], 160, 90 + p * 22, COL[i]) text('+' .. ({10, 7, 4, 2})[p], 270, 90 + p * 22, YELLOW) text(points[i], 350, 90 + p * 22, WHITE, 1, 2) end
   end
 end

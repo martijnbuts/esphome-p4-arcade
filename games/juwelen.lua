@@ -1,14 +1,29 @@
 -- titel: Juwelen
+-- titel.en: Jewels
 -- tekst: Wissel edelstenen, maak kettingreacties en haal elk level het doel.
+-- tekst.en: Swap gems, make chain reactions and reach the goal of every level.
 -- icoon: ..jjj... .jlljj.. .jjjjj.. ..jjj.9. ...j.999 rr...999 rrr...9. rr......
 -- kleur: 29
 -- spelers: 1 of 2 spelers
+translations = {en = {
+  ['Op de tijd'] = 'Against the clock',
+  ['Zet je vakje op een steen, houd A vast en duw een kant op. Of sleep met je vinger.'] = 'Put your square on a gem, hold A and push. Or drag with your finger.',
+  ['Vier op een rij geeft een bom, vijf een regenboogsteen, een hoek een kruissteen.'] = 'Four in a row makes a bomb, five a rainbow gem, a corner a cross gem.',
+  ['Duel: kettingreacties gooien stenen op slot bij de ander.'] = 'Duel: chain reactions lock gems on the other side.',
+  ['Opnieuw!'] = 'Shuffle!',
+  ['Geen beurten meer'] = 'No more moves',
+  ['Tijd!'] = 'Time!',
+  ['Doel'] = 'Goal',
+  ['Beurten'] = 'Moves',
+  ['Tijd'] = 'Time',
+}}
+
 info = {
-  modes = {'1 speler', '2 spelers duel', 'Op de tijd'}, players = {1, 2, 1}, touch = true,
-  levels = {'Makkelijk', 'Gewoon', 'Moeilijk'}, level = 1,
-  help = {'Zet je vakje op een steen, houd A vast en duw een kant op. Of sleep met je vinger.',
-    'Vier op een rij geeft een bom, vijf een regenboogsteen, een hoek een kruissteen.',
-    'Duel: kettingreacties gooien stenen op slot bij de ander.'}}
+  modes = {tr'1 speler', tr'2 spelers duel', tr'Op de tijd'}, players = {1, 2, 1}, touch = true,
+  levels = {tr'Makkelijk', tr'Gewoon', tr'Moeilijk'}, level = 1,
+  help = {tr'Zet je vakje op een steen, houd A vast en duw een kant op. Of sleep met je vinger.',
+    tr'Vier op een rij geeft een bom, vijf een regenboogsteen, een hoek een kruissteen.',
+    tr'Duel: kettingreacties gooien stenen op slot bij de ander.'}}
 local N, S = 8, 32
 local COLORS = {RED, LIME, SKY, YELLOW, PINK, ORANGE, WHITE}
 local boards, mode, level, clock, stage, goal, moves, limit, back
@@ -140,7 +155,7 @@ local function step(b)
       end
       b.chain = 0
       b.state = 'idle'
-      if not possible(b) then fill(b) b.state = 'fall' b.note = {s = 'Opnieuw!', t = 70} end
+      if not possible(b) then fill(b) b.state = 'fall' b.note = {s = tr'Opnieuw!', t = 70} end
       return
     end
     b.chain = b.chain + 1
@@ -225,14 +240,14 @@ function update()
       goal = goal + 1200 + stage * 350 + level * 200
       moves = 22 + math.min(10, stage)
       if stage % 3 == 0 then b.kinds = math.min(7, b.kinds + 1) end
-    elseif moves <= 0 and b.state == 'idle' then finish('Geen beurten meer', b.score, 'Level ' .. stage) end
+    elseif moves <= 0 and b.state == 'idle' then finish(tr'Geen beurten meer', b.score, 'Level ' .. stage) end
   else
     limit = limit - 1
     if limit <= 0 then
       limit = 0
       if boards[1].state == 'idle' and (not boards[2] or boards[2].state == 'idle') then
-        if mode == 2 then local o = boards[2] finish(b.score == o.score and 'Gelijk!' or b.score > o.score and 'Blauw wint!' or 'Oranje wint!', nil, b.score .. ' - ' .. o.score)
-        else finish('Tijd!', b.score) end
+        if mode == 2 then local o = boards[2] finish(b.score == o.score and tr'Gelijk!' or b.score > o.score and tr'Blauw wint!' or tr'Oranje wint!', nil, b.score .. ' - ' .. o.score)
+        else finish(tr'Tijd!', b.score) end
       end
     elseif limit < 600 and limit % 60 == 0 then sfx(0, 800, 800, 60, 0.3) end
   end
@@ -282,13 +297,13 @@ function draw()
     rectf(255, 34, 2, H, BLACK)
   else
     local b = boards[1]
-    box(8, 40, 112, 60, mixc(NAVY, WHITE, 0.25), 8) box(8, 40 + 1, 112, 59, NAVY, 8) text('Punten', 64, 48, SILVER, 1, 1) text(b.shown, 64, 66, WHITE, 2, 1)
+    box(8, 40, 112, 60, mixc(NAVY, WHITE, 0.25), 8) box(8, 40 + 1, 112, 59, NAVY, 8) text(tr'Punten', 64, 48, SILVER, 1, 1) text(b.shown, 64, 66, WHITE, 2, 1)
     box(392, 40, 112, 60, mixc(NAVY, WHITE, 0.25), 8) box(392, 40 + 1, 112, 59, NAVY, 8)
     if mode == 1 then
-      text('Doel', 448, 48, SILVER, 1, 1) text(goal, 448, 66, YELLOW, 2, 1)
-      box(392, 108, 112, 60, mixc(NAVY, WHITE, 0.25), 8) box(392, 108 + 1, 112, 59, NAVY, 8) text('Beurten', 448, 116, SILVER, 1, 1) text(moves, 448, 134, moves < 5 and RED or WHITE, 2, 1)
+      text(tr'Doel', 448, 48, SILVER, 1, 1) text(goal, 448, 66, YELLOW, 2, 1)
+      box(392, 108, 112, 60, mixc(NAVY, WHITE, 0.25), 8) box(392, 108 + 1, 112, 59, NAVY, 8) text(tr'Beurten', 448, 116, SILVER, 1, 1) text(moves, 448, 134, moves < 5 and RED or WHITE, 2, 1)
       box(8, 108, 112, 60, mixc(NAVY, WHITE, 0.25), 8) box(8, 108 + 1, 112, 59, NAVY, 8) text('Level', 64, 116, SILVER, 1, 1) text(stage, 64, 134, WHITE, 2, 1)
       rectf(128, 24, 256, 6, DARK) rectf(128, 24, 256 * math.min(1, b.shown / goal), 6, LIME)
-    else local s = limit // 60 text('Tijd', 448, 48, SILVER, 1, 1) text(string.format('%d:%02d', s // 60, s % 60), 448, 66, s < 10 and RED or YELLOW, 2, 1) end
+    else local s = limit // 60 text(tr'Tijd', 448, 48, SILVER, 1, 1) text(string.format('%d:%02d', s // 60, s % 60), 448, 66, s < 10 and RED or YELLOW, 2, 1) end
   end
 end

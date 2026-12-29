@@ -55,6 +55,10 @@ class Arcade final : public Component, public Host {
 #endif
   /// 0 tot 1; het gehoor is logaritmisch, daarom in het kwadraat
   void set_headphones_volume(float volume) { this->headphones_volume_ = static_cast<int32_t>(volume * volume * 256); }
+  void set_language(const char *language) {
+    this->english_ = language[0] == 'e';
+    this->engine_.set_language(language);
+  }
   void set_volume(float volume) { this->volume_ = static_cast<int32_t>(volume * 256); }
   void set_pause_timeout(uint32_t ms) { this->pause_timeout_ = ms; }
   void add_hid(hid::HIDInput *input) { this->inputs_.push_back(input); }
@@ -115,6 +119,9 @@ class Arcade final : public Component, public Host {
 
   void build_screen_();
   void show_message_(const char *text);
+  // Voor meldingen buiten het spel: de keuze in het menu, anders die uit de configuratie
+  const char *text_(const char *dutch, const char *english);
+  bool english_{true};
   void left_();
   void close_screen_();
   void set_lvgl_input_(bool enabled);

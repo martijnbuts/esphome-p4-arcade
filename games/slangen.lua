@@ -1,19 +1,31 @@
 -- titel: Slangenarena
+-- titel.en: Snake Arena
 -- tekst: Eet, groei en sluit de andere slangen in. Pak ook de krachten!
+-- tekst.en: Eat, grow and trap the other snakes. Grab the powers too!
 -- icoon: ..aaaa.. .aa..aa. .aa..... ..aaaa.. .....aa. .aa..aa. .aaaa8a8 .....aaa
 -- kleur: 11
 -- spelers: 1 of 2 spelers
+translations = {en = {
+  ['Stuur met de stick of pijltjes. A = sprint, dat kost lengte.'] = 'Steer with the stick or arrows. A = sprint, which costs length.',
+  ['Raak geen muur, andere slang of jezelf. Elke 12 hapjes is er een nieuwe arena.'] = 'Do not hit a wall, a snake or yourself. A new arena after every 12 bites.',
+  ['Blauw = traag, paars = door muren en slangen heen, geel = 3 keer punten.'] = 'Blue = slow, purple = through walls and snakes, yellow = triple points.',
+  [' wint!'] = ' wins!',
+  ['Stand: '] = 'Score: ',
+  ['Eerste met 500 punten'] = 'First to 500 points',
+  ['   nog '] = '   to go: ',
+}}
+
 info = {
-  modes = {'1 speler', '2 spelers samen', '2 tegen elkaar'}, players = {1, 2, 2},
-  levels = {'Makkelijk', 'Gewoon', 'Moeilijk'}, level = 2,
-  help = {'Stuur met de stick of pijltjes. A = sprint, dat kost lengte.',
-    'Raak geen muur, andere slang of jezelf. Elke 12 hapjes is er een nieuwe arena.',
-    'Blauw = traag, paars = door muren en slangen heen, geel = 3 keer punten.'}}
+  modes = {tr'1 speler', tr'2 spelers samen', tr'2 tegen elkaar'}, players = {1, 2, 2},
+  levels = {tr'Makkelijk', tr'Gewoon', tr'Moeilijk'}, level = 2,
+  help = {tr'Stuur met de stick of pijltjes. A = sprint, dat kost lengte.',
+    tr'Raak geen muur, andere slang of jezelf. Elke 12 hapjes is er een nieuwe arena.',
+    tr'Blauw = traag, paars = door muren en slangen heen, geel = 3 keer punten.'}}
 local C, CW, CH, OY = 10, 50, 27, 26
 local grid, snakes, food, power, stage, eaten, score, hits, clock, vs, level, note
 local DX, DY = {1, 0, -1, 0}, {0, 1, 0, -1}
 local COL = {SKY, ORANGE, LIME, PINK, CYAN}
-local names = {'Blauw', 'Oranje'}
+local names = {tr'Blauw', tr'Oranje'}
 
 local function free()
   for _ = 1, 400 do
@@ -162,9 +174,9 @@ function update()
     local a, b = snakes[1], snakes[2]
     if a.lives == 0 or b.lives == 0 or a.score >= 500 or b.score >= 500 then
       local w = a.lives == 0 and 2 or b.lives == 0 and 1 or a.score >= b.score and 1 or 2
-      finish(names[w] .. ' wint!', nil, 'Stand: ' .. a.score .. ' - ' .. b.score)
+      finish(names[w] .. tr' wint!', nil, tr'Stand: ' .. a.score .. ' - ' .. b.score)
     end
-  elseif alive == 0 then finish('Einde', score, 'Arena ' .. stage)
+  elseif alive == 0 then finish(tr'Einde', score, 'Arena ' .. stage)
   elseif eaten >= 12 then stage = stage + 1 score = score + 100 sfx(0, 400, 1600, 400, 0.4) new_stage() end
 end
 local back, back_of
@@ -222,6 +234,6 @@ function draw()
     if vs then text(b.score, W - 8, 5, b.color, 1, 2) end
     for i = 1, b.lives do circf(W - 70 - i * 12, 11, 4, b.color) end
   end
-  ctext(vs and 'Eerste met 500 punten' or 'Arena ' .. stage .. '   nog ' .. math.max(0, 12 - eaten), 5, WHITE)
+  ctext(vs and tr'Eerste met 500 punten' or 'Arena ' .. stage .. tr'   nog ' .. math.max(0, 12 - eaten), 5, WHITE)
   if note > 0 then ctext('Arena ' .. stage, 120, YELLOW, 4, BLACK) end
 end

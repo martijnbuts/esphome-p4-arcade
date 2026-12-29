@@ -146,7 +146,7 @@ void Arcade::build_screen_() {
   lv_obj_set_style_text_font(this->message_, this->font_->get_lv_font(), 0);
   lv_obj_set_style_text_color(this->message_, lv_color_hex(COLOR_TEXT), 0);
   lv_obj_set_style_text_align(this->message_, LV_TEXT_ALIGN_CENTER, 0);
-  this->show_message_("Spellen laden...");
+  this->show_message_(this->text_("Spellen laden...", "Loading games..."));
   // Alleen als er geen spel loopt: de motor leest het aanraakscherm zelf
   lv_obj_add_event_cb(
       this->screen_,
@@ -166,6 +166,11 @@ void Arcade::build_screen_() {
       this->screen_, [](lv_event_t *e) { static_cast<Arcade *>(lv_event_get_user_data(e))->close_screen_(); },
       LV_EVENT_SCREEN_UNLOADED, this);
   this->set_lvgl_input_(false);
+}
+
+const char *Arcade::text_(const char *dutch, const char *english) {
+  const int32_t chosen = this->load_value(value_key("taal"));  // zie LANGUAGES in kernel.lua
+  return (chosen == 0 ? this->english_ : chosen == 2) ? english : dutch;
 }
 
 void Arcade::show_message_(const char *text) {
@@ -216,7 +221,7 @@ bool Arcade::start_() {
     if (display->get_width_internal() != SCREEN_WIDTH || display->get_height_internal() != SCREEN_HEIGHT ||
         esp_lcd_dpi_panel_get_frame_buffer(display->*member_of(PanelHandle{}), 1, &panel) != ESP_OK) {
       ESP_LOGE(TAG, "Het paneel is niet 1024x600 of heeft geen beeldgeheugen");
-      this->show_message_("Dit scherm wordt niet ondersteund");
+      this->show_message_(this->text_("Dit scherm wordt niet ondersteund", "This screen is not supported"));
       return false;
     }
     this->panel_ = static_cast<uint16_t *>(panel);
@@ -255,7 +260,7 @@ bool Arcade::start_() {
     ESP_LOGE(TAG, "Te weinig geheugen voor het beeld (grootste blok intern %u, voor DMA %u)",
              (unsigned) heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL),
              (unsigned) heap_caps_get_largest_free_block(MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL));
-    this->show_message_("Te weinig geheugen");
+    this->show_message_(this->text_("Te weinig geheugen", "Not enough memory"));
     this->release_();
     return false;
   }
@@ -281,7 +286,7 @@ bool Arcade::start_() {
   if (xTaskCreatePinnedToCore(Arcade::game_task, "arcade", GAME_STACK, this, GAME_PRIORITY, nullptr, GAME_CORE) !=
       pdPASS) {
     ESP_LOGE(TAG, "Te weinig geheugen voor de speltaak");
-    this->show_message_("Te weinig geheugen");
+    this->show_message_(this->text_("Te weinig geheugen", "Not enough memory"));
     this->state_ = State::STATE_IDLE;
     this->release_();
     return false;

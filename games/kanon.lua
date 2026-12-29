@@ -1,16 +1,38 @@
 -- titel: Kanonnen
+-- titel.en: Cannons
 -- tekst: Om de beurt richten en schieten in bergen die echt stuk gaan.
+-- tekst.en: Take turns to aim and fire in mountains that really break.
 -- icoon: ......55 .....55. ....11.. ...11... .l111... l11111.. .11111.. aaaaaaaa
 -- kleur: 30
 -- spelers: 1 of 2 spelers
+translations = {en = {
+  ['Links en rechts = richten, omhoog en omlaag = kracht, A = vuur.'] = 'Left and right = aim, up and down = power, A = fire.',
+  ['X of Y = ander wapen, B vasthouden met links of rechts = rijden (kost brandstof).'] = 'X or Y = other weapon, hold B with left or right = drive (uses fuel).',
+  ['Let op de wind! Wie de ander uitschakelt wint de ronde. Eerste met 3 rondes wint.'] = 'Mind the wind! Knock out the other to win the round. First to win 3 rounds.',
+  ['Granaat'] = 'Grenade',
+  ['Zware bom'] = 'Heavy bomb',
+  ['Splinter'] = 'Cluster',
+  ['Graver'] = 'Digger',
+  ['Zandberg'] = 'Sand pile',
+  ['Rondes '] = 'Rounds ',
+  ['Ronde voor links'] = 'Round for the left',
+  ['Ronde voor rechts'] = 'Round for the right',
+  ['Allebei stuk!'] = 'Both broken!',
+  ['Blauw '] = 'Blue ',
+  ['Links '] = 'Left ',
+  ['Rechts'] = 'Right',
+  ['Hoek '] = 'Angle ',
+  ['Kracht '] = 'Power ',
+}}
+
 info = {
-  modes = {'1 tegen het scherm', '2 tegen elkaar', '2 samen tegen 2'}, players = {1, 2, 2},
-  levels = {'Makkelijk', 'Gewoon', 'Moeilijk'}, level = 1,
-  help = {'Links en rechts = richten, omhoog en omlaag = kracht, A = vuur.',
-    'X of Y = ander wapen, B vasthouden met links of rechts = rijden (kost brandstof).',
-    'Let op de wind! Wie de ander uitschakelt wint de ronde. Eerste met 3 rondes wint.'}}
+  modes = {tr'1 tegen het scherm', tr'2 tegen elkaar', tr'2 samen tegen 2'}, players = {1, 2, 2},
+  levels = {tr'Makkelijk', tr'Gewoon', tr'Moeilijk'}, level = 1,
+  help = {tr'Links en rechts = richten, omhoog en omlaag = kracht, A = vuur.',
+    tr'X of Y = ander wapen, B vasthouden met links of rechts = rijden (kost brandstof).',
+    tr'Let op de wind! Wie de ander uitschakelt wint de ronde. Eerste met 3 rondes wint.'}}
 local ground, tanks, turn_i, wind, shells, clock, mode, level, wait, phase, round, wins, message, message_t, bangs, sky, aim_t, think_
-local WEAPONS = {{'Granaat', 22, 34, 99}, {'Zware bom', 36, 55, 2}, {'Splinter', 14, 20, 2}, {'Graver', 20, 30, 2}, {'Zandberg', 30, 0, 2}, {'Laser', 8, 45, 1}}
+local WEAPONS = {{tr'Granaat', 22, 34, 99}, {tr'Zware bom', 36, 55, 2}, {tr'Splinter', 14, 20, 2}, {tr'Graver', 20, 30, 2}, {tr'Zandberg', 30, 0, 2}, {'Laser', 8, 45, 1}}
 local COL = {SKY, ORANGE, RED, PURPLE}
 local SKIES = {{SKY, SKIN}, {INDIGO, ORANGE}, {OCEAN, ICE}, {PLUM, CORAL}, {NAVY, BLUE}}
 local function settle(t) local y = H for i = -6, 6 do y = math.min(y, ground[clamp(math.floor(t.x) + i, 0, W - 1)]) end return ground[clamp(math.floor(t.x), 0, W - 1)] end
@@ -214,10 +236,10 @@ function update()
         local w = alive[1] > 0 and 1 or alive[2] > 0 and 2 or nil
         if w then wins[w] = wins[w] + 1 end
         if w and wins[w] >= 3 then
-          finish(mode == 2 and (w == 1 and 'Blauw wint!' or 'Oranje wint!') or w == 1 and 'Gewonnen!' or 'Verloren', mode ~= 2 and w == 1 and level * 300 + tanks[1].hp + (3 - wins[2]) * 100 or nil, 'Rondes ' .. wins[1] .. ' - ' .. wins[2])
+          finish(mode == 2 and (w == 1 and tr'Blauw wint!' or tr'Oranje wint!') or w == 1 and tr'Gewonnen!' or tr'Verloren', mode ~= 2 and w == 1 and level * 300 + tanks[1].hp + (3 - wins[2]) * 100 or nil, tr'Rondes ' .. wins[1] .. ' - ' .. wins[2])
           return
         end
-        say(w and (w == 1 and 'Ronde voor links' or 'Ronde voor rechts') or 'Allebei stuk!')
+        say(w and (w == 1 and tr'Ronde voor links' or tr'Ronde voor rechts') or tr'Allebei stuk!')
         round = round + 1
         turn_i = round % 2 + 1 if mode == 3 then turn_i = round % 2 == 0 and 3 or 1 end
         build()
@@ -259,8 +281,8 @@ function draw()
   parts()
   local t = tanks[turn_i]
   hud(22)
-  text(mode == 2 and 'Blauw ' or 'Links ', 8, 5, P1) for i = 1, 3 do circf(52 + i * 12, 11, 4, i <= wins[1] and P1 or DARK) end
-  text(mode == 2 and 'Oranje' or 'Rechts', W - 8, 5, mode == 3 and RED or P2, 1, 2) for i = 1, 3 do circf(W - 52 - i * 12, 11, 4, i <= wins[2] and P2 or DARK) end
+  text(mode == 2 and tr'Blauw ' or tr'Links ', 8, 5, P1) for i = 1, 3 do circf(52 + i * 12, 11, 4, i <= wins[1] and P1 or DARK) end
+  text(mode == 2 and tr'Oranje' or tr'Rechts', W - 8, 5, mode == 3 and RED or P2, 1, 2) for i = 1, 3 do circf(W - 52 - i * 12, 11, 4, i <= wins[2] and P2 or DARK) end
   ctext('Wind', 0, SILVER)
   rectf(206, 13, 100, 4, DARK) local wx = wind / 0.045 * 50 rectf(256 + math.min(0, wx), 13, math.abs(wx), 4, CYAN) rectf(255, 11, 2, 8, WHITE)
   if phase == 'aim' and t.hp > 0 then
@@ -271,7 +293,7 @@ function draw()
       box(96, 268, 320, 28, NAVY, 6)
       text(WEAPONS[t.weapon][1] .. (WEAPONS[t.weapon][4] < 99 and ' x' .. t.ammo[t.weapon] or ''), 106, 276, YELLOW)
       local deg = math.floor(-t.a * 180 / PI + 0.5) if deg > 90 then deg = 180 - deg end
-      text('Hoek ' .. deg, 206, 276, WHITE) text('Kracht ' .. math.floor(t.power), 262, 276, WHITE)
+      text(tr'Hoek ' .. deg, 206, 276, WHITE) text(tr'Kracht ' .. math.floor(t.power), 262, 276, WHITE)
       rectf(336, 279, 70, 5, DARK) rectf(336, 279, t.power * 0.7, 5, t.power > 75 and RED or ORANGE) rectf(336, 287, t.fuel * 0.7, 2, LIME)
     end
   end

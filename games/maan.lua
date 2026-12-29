@@ -1,14 +1,31 @@
 -- titel: Maanlander
+-- titel.en: Moon Lander
 -- tekst: Land zacht, red astronauten en breng ze terug. Met zwaartekracht!
+-- tekst.en: Land softly, rescue astronauts and bring them back. With gravity!
 -- icoon: ..mmmm.. .mjjjjm. .mjjjjm. mmmmmmmm .m.55.m. m..88..m m...8..m ........
 -- kleur: 23
 -- spelers: 1 of 2 spelers
+translations = {en = {
+  ['Wedstrijd'] = 'Match',
+  ['Links en rechts draaien, omhoog of A = motor. Land langzaam en rechtop.'] = 'Left and right turn, up or A = engine. Land slowly and upright.',
+  ['Haal de astronauten op en breng ze naar het blauwe platform. Tank bij op groen.'] = 'Pick up the astronauts and bring them to the blue platform. Refuel on green.',
+  ['B = remraket, die zet je even stil. Pas op voor rotsen en satellieten!'] = 'B = brake rocket, it stops you for a moment. Watch out for rocks and satellites!',
+  [' gered'] = ' rescued',
+  ['Iedereen gered!'] = 'Everyone is safe!',
+  ['Missie '] = 'Mission ',
+  ['BASIS'] = 'BASE',
+  ['TANK'] = 'FUEL',
+  ['Brandstof'] = 'Fuel',
+  ['   gered '] = '   rescued ',
+  [' van '] = ' of ',
+}}
+
 info = {
-  modes = {'1 speler', '2 spelers samen', 'Wedstrijd'}, players = {1, 2, 2},
-  levels = {'Makkelijk', 'Gewoon', 'Moeilijk'}, level = 1,
-  help = {'Links en rechts draaien, omhoog of A = motor. Land langzaam en rechtop.',
-    'Haal de astronauten op en breng ze naar het blauwe platform. Tank bij op groen.',
-    'B = remraket, die zet je even stil. Pas op voor rotsen en satellieten!'}}
+  modes = {tr'1 speler', tr'2 spelers samen', tr'Wedstrijd'}, players = {1, 2, 2},
+  levels = {tr'Makkelijk', tr'Gewoon', tr'Moeilijk'}, level = 1,
+  help = {tr'Links en rechts draaien, omhoog of A = motor. Land langzaam en rechtop.',
+    tr'Haal de astronauten op en breng ze naar het blauwe platform. Tank bij op groen.',
+    tr'B = remraket, die zet je even stil. Pas op voor rotsen en satellieten!'}}
 local G = 0.018
 local ships, land_, pads, crew, junk, stage, score, clock, mode, level, wait, saved, target, stars, land_img, lives
 local function height(x) local i = clamp(x / 8, 0, 63.99) local a = math.floor(i) return lerp(land_[a], land_[a + 1], i - a) end
@@ -127,13 +144,13 @@ function update()
     stage = stage + 1
     score = score + 500 + math.floor(ships[1].fuel) * 3
     sfx(0, 500, 1600, 600, 0.5)
-    if mode == 3 and (ships[1].saved >= 12 or ships[2].saved >= 12) then finish(ships[1].saved > ships[2].saved and 'Blauw wint!' or 'Oranje wint!', nil, ships[1].saved .. ' - ' .. ships[2].saved .. ' gered') return end
-    if stage > 12 then finish('Iedereen gered!', score) return end
+    if mode == 3 and (ships[1].saved >= 12 or ships[2].saved >= 12) then finish(ships[1].saved > ships[2].saved and tr'Blauw wint!' or tr'Oranje wint!', nil, ships[1].saved .. ' - ' .. ships[2].saved .. tr' gered') return end
+    if stage > 12 then finish(tr'Iedereen gered!', score) return end
     build()
   elseif lives <= 0 and mode ~= 3 then
     local any = false
     for _, s in ipairs(ships) do if not s.dead then any = true end end
-    if not any then finish('Einde', score, 'Missie ' .. stage) end
+    if not any then finish(tr'Einde', score, tr'Missie ' .. stage) end
   end
 end
 local function lander(s, x, y, a)
@@ -155,7 +172,7 @@ function draw()
     for _, p in ipairs(pads) do
       rectf(p.x - p.w, p.y - 1, p.w * 2, 4, p.kind == 'home' and BLUE or GREEN)
       for k = -1, 1, 2 do rectf(p.x + k * p.w - 1, p.y - 8, 2, 8, SILVER) end
-      text(p.kind == 'home' and 'BASIS' or 'TANK', p.x, p.y + 5, WHITE, 1, 1)
+      text(p.kind == 'home' and tr'BASIS' or tr'TANK', p.x, p.y + 5, WHITE, 1, 1)
     end
     land_img = grab()
   end
@@ -185,11 +202,11 @@ function draw()
   hud(20)
   for i, s in ipairs(ships) do
     local x = i == 1 and 8 or 354
-    text('Brandstof', x, 4, s.color) rectf(x + 58, 7, 60, 6, DARK) rectf(x + 58, 7, s.fuel * 0.6, 6, s.fuel < 25 and (clock % 20 < 10 and RED or ORANGE) or LIME)
+    text(tr'Brandstof', x, 4, s.color) rectf(x + 58, 7, 60, 6, DARK) rectf(x + 58, 7, s.fuel * 0.6, 6, s.fuel < 25 and (clock % 20 < 10 and RED or ORANGE) or LIME)
     for k = 1, s.brake do circf(x + 122 + k * 7, 10, 2, CYAN) end
   end
-  ctext('Missie ' .. stage .. '   gered ' .. saved .. ' van ' .. target, 4, WHITE)
+  ctext(tr'Missie ' .. stage .. tr'   gered ' .. saved .. tr' van ' .. target, 4, WHITE)
   if #ships == 1 then text(score, W - 10, 4, WHITE, 1, 2) text('x' .. math.max(0, lives), 420, 4, SILVER)
   elseif mode == 2 then ctext('x' .. math.max(0, lives) .. '    ' .. score, 24, SILVER) else ctext(ships[1].saved .. ' - ' .. ships[2].saved, 24, YELLOW) end
-  if wait > 0 then ctext('Missie ' .. stage, 110, WHITE, 3, BLACK) end
+  if wait > 0 then ctext(tr'Missie ' .. stage, 110, WHITE, 3, BLACK) end
 end

@@ -1,14 +1,28 @@
 -- titel: Zolderbal
+-- titel.en: Attic Football
 -- tekst: Voetbal van bovenaf, vier tegen vier, met passes, slidings en keepers.
+-- tekst.en: Football from above, four against four, with passes, tackles and keepers.
 -- icoon: ..llll.. .ll11ll. ll1111ll l1l11l1l 11llll11 l1llll1l .llllll. ..llll..
 -- kleur: 10
 -- spelers: 1 of 2 spelers
+translations = {en = {
+  ['Lopen met de stick. A vasthouden en loslaten = schot, langer is harder.'] = 'Run with the stick. Hold and release A = shot, longer is harder.',
+  ['B = pass naar een medespeler. Zonder bal: A = sliding, B = andere speler.'] = 'B = pass to a team mate. Without the ball: A = tackle, B = other player.',
+  ['Twee helften van anderhalve minuut. Gelijk? Dan geldt: wie scoort wint.'] = 'Two halves of a minute and a half. A draw? Then the next goal wins.',
+  ['Rust: wisselen van kant'] = 'Half time: change sides',
+  ['Wie scoort wint!'] = 'Next goal wins!',
+  ['Jullie'] = 'You two',
+  ['Jij'] = 'You',
+  ['Verlenging'] = 'Extra time',
+  ['Helft '] = 'Half ',
+}}
+
 info = {
-  modes = {'1 tegen het scherm', '2 samen', '2 tegen elkaar'}, players = {1, 2, 2},
-  levels = {'Makkelijk', 'Gewoon', 'Moeilijk'}, level = 1,
-  help = {'Lopen met de stick. A vasthouden en loslaten = schot, langer is harder.',
-    'B = pass naar een medespeler. Zonder bal: A = sliding, B = andere speler.',
-    'Twee helften van anderhalve minuut. Gelijk? Dan geldt: wie scoort wint.'}}
+  modes = {tr'1 tegen het scherm', tr'2 samen', tr'2 tegen elkaar'}, players = {1, 2, 2},
+  levels = {tr'Makkelijk', tr'Gewoon', tr'Moeilijk'}, level = 1,
+  help = {tr'Lopen met de stick. A vasthouden en loslaten = schot, langer is harder.',
+    tr'B = pass naar een medespeler. Zonder bal: A = sliding, B = andere speler.',
+    tr'Twee helften van anderhalve minuut. Gelijk? Dan geldt: wie scoort wint.'}}
 local L, T, R, B_ = 22, 34, 490, 288
 local GT, GB = 128, 194
 local men, ball, score, clock, half, left, mode, level, wait, ctrl, message, message_t, golden, back
@@ -176,7 +190,7 @@ local function goal(side)
   say('GOAL!', 130)
   sfx(0, 500, 1000, 500, 0.4) sfx(3, 3000, 2000, 1200, 0.3)
   for i = 1, 4 do burst(ball.x, 161 + rnd(60) - 30, 20, pick({YELLOW, WHITE, team == 1 and P1 or P2}), 4, 60, 0.05) end
-  if golden then finish(mode == 2 and (team == 1 and 'Gewonnen!' or 'Verloren') or (team == 1 and 'Blauw wint!' or 'Oranje wint!'), nil, score[1] .. ' - ' .. score[2]) return end
+  if golden then finish(mode == 2 and (team == 1 and tr'Gewonnen!' or tr'Verloren') or (team == 1 and tr'Blauw wint!' or tr'Oranje wint!'), nil, score[1] .. ' - ' .. score[2]) return end
   goal_wait = 110
   next_ = 3 - team
 end
@@ -193,10 +207,10 @@ function update()
   if not golden then left = left - 1 end
   if left <= 0 and not golden then
     sfx(1, 1800, 1700, 500, 0.4)
-    if half == 1 then half, left = 2, 5400 say('Rust: wisselen van kant', 140) kickoff(2) return end
-    if score[1] == score[2] then golden = true say('Wie scoort wint!', 140) kickoff(1) return end
+    if half == 1 then half, left = 2, 5400 say(tr'Rust: wisselen van kant', 140) kickoff(2) return end
+    if score[1] == score[2] then golden = true say(tr'Wie scoort wint!', 140) kickoff(1) return end
     local w = score[1] > score[2]
-    finish(mode < 3 and (w and 'Gewonnen!' or 'Verloren') or (w and 'Blauw wint!' or 'Oranje wint!'),
+    finish(mode < 3 and (w and tr'Gewonnen!' or tr'Verloren') or (w and tr'Blauw wint!' or tr'Oranje wint!'),
       mode < 3 and w and (score[1] - score[2]) * 100 * level + score[1] * 10 or nil, score[1] .. ' - ' .. score[2])
     return
   end
@@ -304,9 +318,9 @@ function draw()
   _G.ball(ball.x, ball.y - ball.z, 4, WHITE) circf(ball.x + math.cos(ball.x * 0.4) * 1.5, ball.y - ball.z + math.sin(ball.y * 0.4) * 1.5, 1, BLACK)
   parts()
   hud(24)
-  text(mode == 3 and 'Blauw' or mode == 2 and 'Jullie' or 'Jij', 180, 6, P1, 1, 2) text(mode == 3 and 'Oranje' or 'Scherm', 332, 6, P2)
+  text(mode == 3 and tr'Blauw' or mode == 2 and tr'Jullie' or tr'Jij', 180, 6, P1, 1, 2) text(mode == 3 and tr'Oranje' or tr'Scherm', 332, 6, P2)
   ctext(score[1] .. ' - ' .. score[2], 1, WHITE, 2)
   local s = math.max(0, left) // 60
-  text(golden and 'Verlenging' or string.format('%d:%02d', s // 60, s % 60), W - 10, 6, WHITE, 1, 2) text('Helft ' .. half, 10, 6, SILVER)
+  text(golden and tr'Verlenging' or string.format('%d:%02d', s // 60, s % 60), W - 10, 6, WHITE, 1, 2) text(tr'Helft ' .. half, 10, 6, SILVER)
   if message_t > 0 then ctext(message, 110, YELLOW, message == 'GOAL!' and 5 or 2, BLACK) end
 end

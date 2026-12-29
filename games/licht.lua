@@ -1,14 +1,28 @@
 -- titel: Lichtlijnen
+-- titel.en: Light Lines
 -- tekst: Rijd met je lichtmotor en sluit de anderen in. Wie het laatst rijdt wint.
+-- tekst.en: Ride your light cycle and trap the others. The last one riding wins.
 -- icoon: iiiiii.. .....i.. .....i.. .5...i.. .5...i.. .5...iil .55555.. .....l..
 -- kleur: 15
 -- spelers: 1 of 2 spelers
+translations = {en = {
+  ['Sturen met de stick of pijltjes. Raak geen lijn en geen muur.'] = 'Steer with the stick or arrows. Do not touch a line or a wall.',
+  ['A = turbo zolang je balk vol is. B = spring over één lijn, drie keer per ronde.'] = 'A = turbo while your bar lasts. B = jump over one line, three times a round.',
+  ['Wie als laatste over is krijgt een punt. Eerste met 5 punten wint.'] = 'The last one left gets a point. First to 5 points wins.',
+  [' wint!'] = ' wins!',
+  [' wint'] = ' wins',
+  ['Na '] = 'After ',
+  [' rondes'] = ' rounds',
+  ['Rijden!'] = 'Ride!',
+  ['Gelijk'] = 'A draw',
+}}
+
 info = {
-  modes = {'1 tegen het scherm', '2 spelers samen', '2 tegen elkaar'}, players = {1, 2, 2},
-  levels = {'Makkelijk', 'Gewoon', 'Moeilijk'}, level = 2,
-  help = {'Sturen met de stick of pijltjes. Raak geen lijn en geen muur.',
-    'A = turbo zolang je balk vol is. B = spring over één lijn, drie keer per ronde.',
-    'Wie als laatste over is krijgt een punt. Eerste met 5 punten wint.'}}
+  modes = {tr'1 tegen het scherm', tr'2 spelers samen', tr'2 tegen elkaar'}, players = {1, 2, 2},
+  levels = {tr'Makkelijk', tr'Gewoon', tr'Moeilijk'}, level = 2,
+  help = {tr'Sturen met de stick of pijltjes. Raak geen lijn en geen muur.',
+    tr'A = turbo zolang je balk vol is. B = spring over één lijn, drie keer per ronde.',
+    tr'Wie als laatste over is krijgt een punt. Eerste met 5 punten wint.'}}
 local C, CW, CH, OY = 4, 126, 68, 24
 local grid, bikes, clock, wait, round, level, mode, walls, over_
 local DX, DY = {1, 0, -1, 0}, {0, 1, 0, -1}
@@ -31,9 +45,9 @@ local function spawn()
 end
 function init(m, l)
   mode, level, clock, round = m, l, 0, 1
-  bikes = {{player = 1, color = SKY, dark = OCEAN, name = 'Blauw', wins = 0}}
-  if m > 1 then bikes[2] = {player = 2, color = ORANGE, dark = RUST, name = 'Oranje', wins = 0} end
-  local extra = {{color = LIME, dark = TEAL, name = 'Groen'}, {color = PINK, dark = PURPLE, name = 'Roze'}, {color = ORANGE, dark = RUST, name = 'Oranje'}}
+  bikes = {{player = 1, color = SKY, dark = OCEAN, name = tr'Blauw', wins = 0}}
+  if m > 1 then bikes[2] = {player = 2, color = ORANGE, dark = RUST, name = tr'Oranje', wins = 0} end
+  local extra = {{color = LIME, dark = TEAL, name = tr'Groen'}, {color = PINK, dark = PURPLE, name = tr'Roze'}, {color = ORANGE, dark = RUST, name = tr'Oranje'}}
   for i = 1, m == 1 and 3 or m == 2 and 2 or 0 do extra[i].wins = 0 bikes[#bikes + 1] = extra[i] end
   spawn()
   music(160, 'A4 . A4 C5 . A4 E5 . D5 . C5 . B4 . G4 .', 'A2 A2 A2 A2 A2 A2 A2 A2 F2 F2 F2 F2 G2 G2 G2 G2')
@@ -114,8 +128,8 @@ function update()
     if over_ <= 0 then
       for _, b in ipairs(bikes) do
         if b.wins >= 5 then
-          if mode == 3 then finish(b.name .. ' wint!', nil, bikes[1].wins .. ' - ' .. bikes[2].wins)
-          else finish(b.player and 'Gewonnen!' or b.name .. ' wint', b.player and math.max(10, 1000 * level - round * 50) or nil, 'Na ' .. round .. ' rondes') end
+          if mode == 3 then finish(b.name .. tr' wint!', nil, bikes[1].wins .. ' - ' .. bikes[2].wins)
+          else finish(b.player and tr'Gewonnen!' or b.name .. tr' wint', b.player and math.max(10, 1000 * level - round * 50) or nil, tr'Na ' .. round .. tr' rondes') end
           return
         end
       end
@@ -185,6 +199,6 @@ function draw()
     for k = 1, 5 do rectf(x + 44 + k * 9, 5, 7, 7, k <= b.wins and b.color or DARK) end
     if b.player then rectf(x, 16, 60, 3, DARK) rectf(x, 16, b.turbo * 0.6, 3, YELLOW) for k = 1, b.jumps do circf(x + 68 + k * 8, 17, 2, WHITE) end end
   end
-  if wait > 0 then ctext(wait > 60 and 'Ronde ' .. round or wait > 30 and 'Klaar?' or 'Rijden!', 130, WHITE, 4, BLACK)
-  elseif over_ then ctext(winner and winner.name .. ' krijgt een punt' or 'Gelijk', 140, winner and winner.color or WHITE, 2, BLACK) end
+  if wait > 0 then ctext(wait > 60 and tr'Ronde ' .. round or wait > 30 and tr'Klaar?' or tr'Rijden!', 130, WHITE, 4, BLACK)
+  elseif over_ then ctext(winner and winner.name .. ' krijgt een punt' or tr'Gelijk', 140, winner and winner.color or WHITE, 2, BLACK) end
 end

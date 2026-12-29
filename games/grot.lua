@@ -1,14 +1,24 @@
 -- titel: Kristalgrot
+-- titel.en: Crystal Cave
 -- tekst: Ren, spring en stamp door 12 grotten en verzamel alle kristallen.
+-- tekst.en: Run, jump and stomp through 12 caves and collect all crystals.
 -- icoon: ...jj... ..jllj.. .jljjjj. jljjjjjj jjjjjjjg .jjjjgg. ..jjgg.. ...gg...
 -- kleur: 26
 -- spelers: 1 of 2 spelers
+translations = {en = {
+  ['Lopen met de stick, A = springen (ook tegen een muur), B = rennen.'] = 'Walk with the stick, A = jump (off walls too), B = run.',
+  ['Spring op vijanden om ze te verslaan. Stekels en lava zijn gevaarlijk.'] = 'Jump on enemies to beat them. Spikes and lava are dangerous.',
+  ['Met z\'n tweeën: wie ver achter raakt komt in een bel terug. 100 kristallen = leven.'] = 'With two: if you fall behind you come back in a bubble. 100 crystals = a life.',
+  ['Grot '] = 'Cave ',
+  ['Alle grotten ontdekt!'] = 'All caves explored!',
+}}
+
 info = {
-  modes = {'1 speler', '2 spelers samen'}, players = {1, 2},
-  levels = {'Makkelijk', 'Gewoon', 'Moeilijk'}, level = 1,
-  help = {'Lopen met de stick, A = springen (ook tegen een muur), B = rennen.',
-    'Spring op vijanden om ze te verslaan. Stekels en lava zijn gevaarlijk.',
-    'Met z\'n tweeën: wie ver achter raakt komt in een bel terug. 100 kristallen = leven.'}}
+  modes = {tr'1 speler', tr'2 spelers samen'}, players = {1, 2},
+  levels = {tr'Makkelijk', tr'Gewoon', tr'Moeilijk'}, level = 1,
+  help = {tr'Lopen met de stick, A = springen (ook tegen een muur), B = rennen.',
+    tr'Spring op vijanden om ze te verslaan. Stekels en lava zijn gevaarlijk.',
+    tr'Met z\'n tweeën: wie ver achter raakt komt in een bel terug. 100 kristallen = leven.'}}
 local T, MH = 16, 17
 -- Stukken van 16 breed: # grond, = platform (van onderaf door), ^ stekels, o kristal, e wandelaar, f vlieger,
 -- ? kist, ~ lava, | ladder, B veer, h hoge grond met rand
@@ -142,7 +152,7 @@ function update()
     if m.dead then
       m.dead = m.dead - 1
       if m.dead <= 0 then
-        if lives < 0 then lives = 0 finish('Einde', score, 'Grot ' .. stage) return end
+        if lives < 0 then lives = 0 finish(tr'Einde', score, tr'Grot ' .. stage) return end
         m.dead = nil m.vx, m.vy, m.safe = 0, 0, 150
         if active > 0 then m.bubble = 200
         else
@@ -211,7 +221,7 @@ function update()
     for _, m in ipairs(men) do m.home = nil end
     stage, score = stage + 1, score + 1000
     sfx(0, 500, 1600, 500, 0.5)
-    if stage > 12 then finish('Alle grotten ontdekt!', score + lives * 500) return end
+    if stage > 12 then finish(tr'Alle grotten ontdekt!', score + lives * 500) return end
     build()
   end
 end
@@ -285,8 +295,8 @@ function draw()
   parts()
   hud(20)
   spr(GEM, 10, 7) text(gems, 22, 5, CYAN) spr(LOOK[1][1], 70, 4) text('x' .. math.max(0, lives), 84, 5, WHITE)
-  ctext('Grot ' .. stage, 5, SILVER) text(score, W - 10, 5, WHITE, 1, 2)
+  ctext(tr'Grot ' .. stage, 5, SILVER) text(score, W - 10, 5, WHITE, 1, 2)
   local far = 0 for _, m in ipairs(men) do far = math.max(far, m.x) end
   rectf(330, 9, 90, 3, DARK) rectf(330, 9, 90 * math.min(1, far / (goal * T)), 3, LIME)
-  if wait > 0 then ctext('Grot ' .. stage, 110, WHITE, 4, BLACK) end
+  if wait > 0 then ctext(tr'Grot ' .. stage, 110, WHITE, 4, BLACK) end
 end

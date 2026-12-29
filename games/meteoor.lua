@@ -1,14 +1,24 @@
 -- titel: Meteorieten
+-- titel.en: Meteors
 -- tekst: Zweef met je schip, schiet stenen stuk en pas op voor de schotels.
+-- tekst.en: Drift with your ship, shoot rocks to pieces and watch out for the saucers.
 -- icoon: ..nnn... .nnnnn.. nnn0nnn. nnnnnn.. .nnnn.l. ..nn.lll .....l.l ........
 -- kleur: 24
 -- spelers: 1 of 2 spelers
+translations = {en = {
+  ['Links en rechts draaien, omhoog of X = gas geven, A = schieten.'] = 'Left and right turn, up or X = thrust, A = shoot.',
+  ['B = schild zolang je energie hebt, omlaag = sprong naar een willekeurige plek.'] = 'B = shield while you have energy, down = jump to a random place.',
+  ['Bol met S: schild vol. 3: drie schoten. L: laser die door stenen gaat.'] = 'Orb with S: full shield. 3: triple shot. L: laser that goes through rocks.',
+  ['Punten: '] = 'Points: ',
+  ['Golf '] = 'Wave ',
+}}
+
 info = {
-  modes = {'1 speler', '2 spelers samen', '2 tegen elkaar'}, players = {1, 2, 2},
-  levels = {'Makkelijk', 'Gewoon', 'Moeilijk'}, level = 2,
-  help = {'Links en rechts draaien, omhoog of X = gas geven, A = schieten.',
-    'B = schild zolang je energie hebt, omlaag = sprong naar een willekeurige plek.',
-    'Bol met S: schild vol. 3: drie schoten. L: laser die door stenen gaat.'}}
+  modes = {tr'1 speler', tr'2 spelers samen', tr'2 tegen elkaar'}, players = {1, 2, 2},
+  levels = {tr'Makkelijk', tr'Gewoon', tr'Moeilijk'}, level = 2,
+  help = {tr'Links en rechts draaien, omhoog of X = gas geven, A = schieten.',
+    tr'B = schild zolang je energie hebt, omlaag = sprong naar een willekeurige plek.',
+    tr'Bol met S: schild vol. 3: drie schoten. L: laser die door stenen gaat.'}}
 local ships, rocks, shots, foes, caps, wave, score, clock, mode, level, wait
 local function ship(i) return {player = i, x = i == 1 and 200 or 312, y = 150, vx = 0, vy = 0, a = -PI / 2, lives = 4, safe = 150, energy = 100, heat = 0, score = 0, color = i == 1 and P1 or P2} end
 local function rock(x, y, size, vx, vy)
@@ -163,9 +173,9 @@ function update()
   if mode == 3 then
     if alive < 2 then
       local a, b = ships[1], ships[2]
-      finish(a.lives > 0 and 'Blauw wint!' or 'Oranje wint!', nil, 'Punten: ' .. a.score .. ' - ' .. b.score) return
+      finish(a.lives > 0 and tr'Blauw wint!' or tr'Oranje wint!', nil, tr'Punten: ' .. a.score .. ' - ' .. b.score) return
     end
-  elseif alive == 0 then finish('Einde', score, 'Golf ' .. wave) return end
+  elseif alive == 0 then finish(tr'Einde', score, tr'Golf ' .. wave) return end
   if #rocks == 0 then wave = wave + 1 score = score + 250 sfx(0, 400, 1200, 300, 0.4) start_wave() end
 end
 local back
@@ -214,5 +224,5 @@ function draw()
     if mode == 3 then text(s.score, x + 112, 1, s.color) end
   end
   if mode < 3 then ctext(score, 1, WHITE) end
-  if wait > 0 then ctext('Golf ' .. wave, 90, WHITE, 3, BLACK) end
+  if wait > 0 then ctext(tr'Golf ' .. wave, 90, WHITE, 3, BLACK) end
 end

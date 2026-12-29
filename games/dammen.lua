@@ -1,14 +1,36 @@
 -- titel: Dammen
+-- titel.en: Draughts
 -- tekst: Het Nederlandse bord van 10 bij 10, tegen het scherm of tegen elkaar.
+-- tekst.en: International draughts on a 10 by 10 board, against the screen or each other.
 -- icoon: ........ ..7777.. .777777. .777777. .666666. .222222. ..2222.. ........
 -- kleur: 4
 -- spelers: 1 of 2 spelers
+translations = {en = {
+  ['Kies een steen met A en daarna het vak waar hij heen gaat, of tik op het bord.'] = 'Pick a piece with A and then the square it goes to, or tap the board.',
+  ['Slaan is verplicht, en je moet de meeste stenen slaan die kan.'] = 'Capturing is compulsory, and you must take as many pieces as you can.',
+  ['Een dam mag schuin zo ver als hij wil. B = steen loslaten, X = zet terug.'] = 'A king moves diagonally as far as it likes. B = let go, X = take back a move.',
+  ['Remise'] = 'Draw',
+  ['25 zetten zonder slaan'] = '25 moves without a capture',
+  ['Wit wint!'] = 'White wins!',
+  ['Zwart wint!'] = 'Black wins!',
+  ['Slaan is verplicht'] = 'You must capture',
+  ['Je moet er '] = 'You must take ',
+  [' slaan'] = ' ',
+  ['Dam!'] = 'King!',
+  ['Wit'] = 'White',
+  ['Zwart'] = 'Black',
+  ['Jij (wit)'] = 'You (white)',
+  ['Denkt na'] = 'Thinking',
+  ['Zet terug'] = 'Undo',
+  ['X: zet terug'] = 'X: undo',
+}}
+
 info = {
-  modes = {'1 tegen het scherm', '2 spelers'}, players = {1, 2}, touch = true,
-  levels = {'Makkelijk', 'Gewoon', 'Moeilijk'}, level = 1,
-  help = {'Kies een steen met A en daarna het vak waar hij heen gaat, of tik op het bord.',
-    'Slaan is verplicht, en je moet de meeste stenen slaan die kan.',
-    'Een dam mag schuin zo ver als hij wil. B = steen loslaten, X = zet terug.'}}
+  modes = {tr'1 tegen het scherm', tr'2 spelers'}, players = {1, 2}, touch = true,
+  levels = {tr'Makkelijk', tr'Gewoon', tr'Moeilijk'}, level = 1,
+  help = {tr'Kies een steen met A en daarna het vak waar hij heen gaat, of tik op het bord.',
+    tr'Slaan is verplicht, en je moet de meeste stenen slaan die kan.',
+    tr'Een dam mag schuin zo ver als hij wil. B = steen loslaten, X = zet terug.'}}
 local board, side, cx, cy, sel, moves, clock, mode, level, anim, thinking, history, last, quiet, dead, note_t, note
 local S, OX, OY = 28, 116, 12
 -- 0 leeg, 1 wit, 2 zwart, 3 witte dam, 4 zwarte dam. Vakken 0..99, alleen donkere vakken tellen
@@ -145,12 +167,12 @@ local function begin_turn()
   sel = nil
   if #moves == 0 or quiet >= 50 then
     local w = quiet >= 50 and 0 or 3 - side
-    if w == 0 then finish('Remise', nil, '25 zetten zonder slaan')
-    elseif mode == 1 then local n = 0 for i = 0, 99 do if own(board[i], 1) then n = n + (board[i] > 2 and 3 or 1) end end finish(w == 1 and 'Gewonnen!' or 'Verloren', w == 1 and level * 100 + n * 5 or nil)
-    else finish(w == 1 and 'Wit wint!' or 'Zwart wint!') end
+    if w == 0 then finish(tr'Remise', nil, tr'25 zetten zonder slaan')
+    elseif mode == 1 then local n = 0 for i = 0, 99 do if own(board[i], 1) then n = n + (board[i] > 2 and 3 or 1) end end finish(w == 1 and tr'Gewonnen!' or tr'Verloren', w == 1 and level * 100 + n * 5 or nil)
+    else finish(w == 1 and tr'Wit wint!' or tr'Zwart wint!') end
     return
   end
-  if moves.n > 0 and (mode == 2 or side == 1) then note, note_t = moves.n == 1 and 'Slaan is verplicht' or 'Je moet er ' .. moves.n .. ' slaan', 110 end
+  if moves.n > 0 and (mode == 2 or side == 1) then note, note_t = moves.n == 1 and tr'Slaan is verplicht' or tr'Je moet er ' .. moves.n .. tr' slaan', 110 end
   if mode == 1 and side == 2 then nodes = 0 thinking = coroutine.create(think) think_t = 0 end
 end
 function init(m, l)
@@ -191,7 +213,7 @@ function update()
         local m, before = anim.m, board[anim.m.from]
         play(board, m)
         if m.take then dead[3 - side] = dead[3 - side] + #m.take quiet = 0 elseif before > 2 then quiet = quiet + 1 else quiet = 0 end
-        if board[m.to] > 2 and before <= 2 then sfx(0, 500, 1300, 300, 0.4) note, note_t = 'Dam!', 70 end
+        if board[m.to] > 2 and before <= 2 then sfx(0, 500, 1300, 300, 0.4) note, note_t = tr'Dam!', 70 end
         anim = nil
         side = 3 - side
         begin_turn()
@@ -264,10 +286,10 @@ function draw()
     local x = s == 1 and 10 or 406
     box(x, 12, 96, 70, side == s and NAVY or BLACK, 6)
     if side == s then rect(x, 12, 96, 70, s == 1 and P1 or P2, 1) end
-    text(mode == 2 and (s == 1 and 'Wit' or 'Zwart') or s == 1 and 'Jij (wit)' or 'Scherm', x + 48, 18, WHITE, 1, 1)
+    text(mode == 2 and (s == 1 and tr'Wit' or tr'Zwart') or s == 1 and tr'Jij (wit)' or tr'Scherm', x + 48, 18, WHITE, 1, 1)
     stone(x + 24, 52, s, 11) text('x' .. dead[3 - s], x + 44, 44, WHITE, 2)
   end
-  if thinking then text('Denkt na' .. ('.'):rep(clock // 15 % 4), 454, 90, ORANGE, 1, 1) end
+  if thinking then text(tr'Denkt na' .. ('.'):rep(clock // 15 % 4), 454, 90, ORANGE, 1, 1) end
   if note_t > 0 then for i, l in ipairs(wrap(note, 96)) do text(l, side == 1 and 58 or 454, 96 + i * 14, YELLOW, 1, 1) end end
-  if #history > 0 then box(10, 254, 96, 34, SLATE, 6) text(touch_mode() and 'Zet terug' or 'X: zet terug', 58, 265, SILVER, 1, 1) end
+  if #history > 0 then box(10, 254, 96, 34, SLATE, 6) text(touch_mode() and tr'Zet terug' or tr'X: zet terug', 58, 265, SILVER, 1, 1) end
 end

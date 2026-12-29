@@ -1,14 +1,25 @@
 -- titel: Ruimteaanval
+-- titel.en: Space Attack
 -- tekst: Schiet je door 15 golven met vier eindbazen. Ook samen te spelen.
+-- tekst.en: Shoot your way through 15 waves with four bosses. Also for two.
 -- icoon: ...ll... ...ll... ..liil.. ..liil.. .iliili. iiliilii i.llll.i ...55...
 -- kleur: 15
 -- spelers: 1 of 2 spelers
+translations = {en = {
+  ['Vlieg met de stick of pijltjes. A vasthouden = schieten, B = bom die alles raakt.'] = 'Fly with the stick or arrows. Hold A = shoot, B = bomb that hits everything.',
+  ['Capsules: S sterker, W wijd, R raketten, H herstel, B extra bom.'] = 'Capsules: S stronger, W wide, R rockets, H heal, B extra bomb.',
+  ['Elke vierde golf komt er een eindbaas.'] = 'Every fourth wave brings a boss.',
+  ['Golf '] = 'Wave ',
+  ['De ruimte is vrij!'] = 'Space is free!',
+  ['Eindbaas!'] = 'Boss!',
+}}
+
 info = {
-  modes = {'1 speler', '2 spelers samen'}, players = {1, 2},
-  levels = {'Makkelijk', 'Gewoon', 'Moeilijk'}, level = 2,
-  help = {'Vlieg met de stick of pijltjes. A vasthouden = schieten, B = bom die alles raakt.',
-    'Capsules: S sterker, W wijd, R raketten, H herstel, B extra bom.',
-    'Elke vierde golf komt er een eindbaas.'}}
+  modes = {tr'1 speler', tr'2 spelers samen'}, players = {1, 2},
+  levels = {tr'Makkelijk', tr'Gewoon', tr'Moeilijk'}, level = 2,
+  help = {tr'Vlieg met de stick of pijltjes. A vasthouden = schieten, B = bom die alles raakt.',
+    tr'Capsules: S sterker, W wijd, R raketten, H herstel, B extra bom.',
+    tr'Elke vierde golf komt er een eindbaas.'}}
 local SHIP = {
   sprite('......ll...... ......ll...... .....llll..... .....liil..... .....liil..... ....lliill.... ..m.llllll.m.. ..m.ilmmli.m.. .iiiilmmliiii. iiiiilmmliiiii iiilllmmllliii ii..llllll..ii i...5.55.5...i', {[18] = SKY}),
   sprite('......ll...... ......ll...... .....llll..... .....liil..... .....liil..... ....lliill.... ..m.llllll.m.. ..m.ilmmli.m.. .iiiilmmliiii. iiiiilmmliiiii iiilllmmllliii ii..llllll..ii i...5.55.5...i', {[18] = ORANGE})}
@@ -127,7 +138,7 @@ function update()
       end)
     end
   end
-  if not alive then finish('Verslagen', score, 'Golf ' .. wave) return end
+  if not alive then finish(tr'Verslagen', score, tr'Golf ' .. wave) return end
   each(shots, function(s)
     if s.rocket then
       local t, bd = boss, 1e9
@@ -179,7 +190,7 @@ function update()
     score = score + 200 * wave
     wave = wave + 1
     sfx(0, 500, 1500, 300, 0.4)
-    if wave > 15 then finish('De ruimte is vrij!', score) return end
+    if wave > 15 then finish(tr'De ruimte is vrij!', score) return end
     start_wave()
   end
   each(enemy, function(e)
@@ -222,5 +233,5 @@ function draw()
     text('S' .. s.power, x + 148, 4, SILVER)
   end
   ctext(score, 4, WHITE)
-  if wait > 0 then ctext(boss and 'Eindbaas!' or 'Golf ' .. wave, 120, boss and RED or YELLOW, 4, BLACK) end
+  if wait > 0 then ctext(boss and tr'Eindbaas!' or tr'Golf ' .. wave, 120, boss and RED or YELLOW, 4, BLACK) end
 end

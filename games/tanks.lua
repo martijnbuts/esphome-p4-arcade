@@ -1,14 +1,32 @@
 -- titel: Tankslag
+-- titel.en: Tank Battle
 -- tekst: Verdedig je basis tegen golven tanks, of vecht samen in de doolhof.
+-- tekst.en: Defend your base against waves of tanks, or fight in the maze.
 -- icoon: ...88... ...88... c..88..c cccccccc ccc88ccc cc8888cc cccccccc c......c
 -- kleur: 12
 -- spelers: 1 of 2 spelers
+translations = {en = {
+  ['  K'] = '  P',
+  ['Rijden met de stick of pijltjes, A = schieten, B = mijn leggen (3 per veld).'] = 'Drive with the stick or arrows, A = shoot, B = lay a mine (3 per field).',
+  ['Bescherm de zendmast onderaan. Stenen muren gaan stuk, stalen alleen met kracht 3.'] = 'Protect the mast at the bottom. Brick walls break, steel only with power 3.',
+  ['Kisten: ster = sterker, hart = leven, klok = vijanden staan stil, schop = stalen basis.'] = 'Crates: star = stronger, heart = life, clock = enemies freeze, shovel = steel base.',
+  ['Basis verloren'] = 'Base lost',
+  ['Veld '] = 'Field ',
+  ['Alle velden verdedigd!'] = 'All fields defended!',
+  ['Blauw '] = 'Blue ',
+  ['Oranje '] = 'Orange ',
+  ['Eerste met 5'] = 'First to 5',
+  ['Mijnen '] = 'Mines ',
+  ['   nog '] = '   to go: ',
+  ['Vijanden staan stil'] = 'Enemies are frozen',
+}}
+
 info = {
-  modes = {'1 speler', '2 spelers samen', '2 tegen elkaar'}, players = {1, 2, 2},
-  levels = {'Makkelijk', 'Gewoon', 'Moeilijk'}, level = 1,
-  help = {'Rijden met de stick of pijltjes, A = schieten, B = mijn leggen (3 per veld).',
-    'Bescherm de zendmast onderaan. Stenen muren gaan stuk, stalen alleen met kracht 3.',
-    'Kisten: ster = sterker, hart = leven, klok = vijanden staan stil, schop = stalen basis.'}}
+  modes = {tr'1 speler', tr'2 spelers samen', tr'2 tegen elkaar'}, players = {1, 2, 2},
+  levels = {tr'Makkelijk', tr'Gewoon', tr'Moeilijk'}, level = 1,
+  help = {tr'Rijden met de stick of pijltjes, A = schieten, B = mijn leggen (3 per veld).',
+    tr'Bescherm de zendmast onderaan. Stenen muren gaan stuk, stalen alleen met kracht 3.',
+    tr'Kisten: ster = sterker, hart = leven, klok = vijanden staan stil, schop = stalen basis.'}}
 local C, MW, MH, OX, OY = 10, 48, 27, 16, 26
 local BRICK, STEEL, WATER, BUSH, BASE = 1, 2, 3, 4, 5
 local grid, tanks, shells, boxes, mines, base, stage, queue, clock, score, mode, level, frozen, wait, wins, over_
@@ -218,7 +236,7 @@ function update()
       over_ = (over_ or 90) - 1
       if over_ == 0 then
         if not (a.dead and b.dead) then local w = a.dead and 2 or 1 wins[w] = wins[w] + 1 end
-        if wins[1] >= 5 or wins[2] >= 5 then finish(wins[1] >= 5 and 'Blauw wint!' or 'Oranje wint!', nil, wins[1] .. ' - ' .. wins[2]) return end
+        if wins[1] >= 5 or wins[2] >= 5 then finish(wins[1] >= 5 and tr'Blauw wint!' or tr'Oranje wint!', nil, wins[1] .. ' - ' .. wins[2]) return end
         stage = stage + 1 build() heroes = {hero(1), hero(2)}
       end
     end
@@ -240,12 +258,12 @@ function update()
   for _, h in ipairs(heroes) do if h.lives > 0 then any = true end end
   if not base.alive or not any then
     over_ = (over_ or 70) - 1
-    if over_ <= 0 then finish(base.alive and 'Verslagen' or 'Basis verloren', score, 'Veld ' .. stage) end
+    if over_ <= 0 then finish(base.alive and tr'Verslagen' or tr'Basis verloren', score, tr'Veld ' .. stage) end
   elseif queue == 0 and foes == 0 then
     over_ = (over_ or 80) - 1
     if over_ <= 0 then
       score = score + 500 stage = stage + 1
-      if stage > 12 then finish('Alle velden verdedigd!', score) return end
+      if stage > 12 then finish(tr'Alle velden verdedigd!', score) return end
       build()
       for i, h in ipairs(heroes) do if h.lives > 0 then heroes[i] = hero(i, h) end end
     end
@@ -301,12 +319,12 @@ function draw()
   parts()
   hud(24)
   if mode == 3 then
-    text('Blauw ' .. wins[1], 10, 6, P1) text('Oranje ' .. wins[2], W - 10, 6, P2, 1, 2) ctext('Eerste met 5', 6, SILVER)
-    text('Mijnen ' .. heroes[1].mines, 100, 6, SILVER) text('Mijnen ' .. heroes[2].mines, W - 100, 6, SILVER, 1, 2)
+    text(tr'Blauw ' .. wins[1], 10, 6, P1) text(tr'Oranje ' .. wins[2], W - 10, 6, P2, 1, 2) ctext(tr'Eerste met 5', 6, SILVER)
+    text(tr'Mijnen ' .. heroes[1].mines, 100, 6, SILVER) text(tr'Mijnen ' .. heroes[2].mines, W - 100, 6, SILVER, 1, 2)
   else
-    text(score, 10, 6, WHITE) ctext('Veld ' .. stage .. '   nog ' .. queue, 6, SILVER)
-    for i, h in ipairs(heroes) do text('x' .. math.max(0, h.lives) .. '  K' .. h.power .. '  M' .. h.mines, i == 1 and 80 or W - 10, 6, i == 1 and P1 or P2, 1, i == 1 and 0 or 2) end
+    text(score, 10, 6, WHITE) ctext(tr'Veld ' .. stage .. tr'   nog ' .. queue, 6, SILVER)
+    for i, h in ipairs(heroes) do text('x' .. math.max(0, h.lives) .. tr'  K' .. h.power .. '  M' .. h.mines, i == 1 and 80 or W - 10, 6, i == 1 and P1 or P2, 1, i == 1 and 0 or 2) end
   end
-  if wait > 0 then ctext(mode == 3 and 'Ronde ' .. stage or 'Veld ' .. stage, 130, WHITE, 4, BLACK) end
-  if frozen > 0 then ctext('Vijanden staan stil', 30, CYAN) end
+  if wait > 0 then ctext(mode == 3 and tr'Ronde ' .. stage or tr'Veld ' .. stage, 130, WHITE, 4, BLACK) end
+  if frozen > 0 then ctext(tr'Vijanden staan stil', 30, CYAN) end
 end

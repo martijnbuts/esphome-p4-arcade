@@ -69,11 +69,21 @@ class Host {
   virtual void launch(const char *name) = 0;
 };
 
+/// Onder welk getal een waarde van Lua bewaard wordt
+inline uint32_t value_key(const char *name) {
+  uint32_t hash = 2166136261u;
+  for (; *name != '\0'; name++)
+    hash = (hash ^ static_cast<uint8_t>(*name)) * 16777619u;
+  return hash == 0 ? 1 : hash;
+}
+
 class Engine {
  public:
   explicit Engine(Host *host) : host_(host) {}
   ~Engine() { this->end(); }
 
+  /// "nl" of "en"; geldt tot de speler in het menu een taal kiest
+  void set_language(const char *language) { this->language_ = language; }
   /// note: melding voor onder in het menu, bijvoorbeeld als de server er niet is
   bool begin(std::vector<Cartridge> &&cartridges, const std::string &note = "");
   void end();
@@ -134,6 +144,7 @@ class Engine {
   size_t kept_bytes_{0};
   std::vector<Cartridge> cartridges_;
   std::string note_;
+  const char *language_{"en"};
   size_t memory_{0};
   size_t internal_memory_{0};
   uint32_t call_start_{0};

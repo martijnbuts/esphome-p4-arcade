@@ -12,5 +12,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: The kernel in the header is up to date
         run: python3 tools/embed.py && git diff --exit-code
-      - name: Play all games
-        run: make -C simulator test CXXFLAGS="-O1 -g -Wall -Wextra -fsanitize=address,undefined -fno-sanitize=alignment"
+      - name: Play all games in Dutch
+        run: GAME_LANGUAGE=nl make -C simulator test CXXFLAGS="-O1 -g -Wall -Wextra -fsanitize=address,undefined -fno-sanitize=alignment"
+      - name: Play all games in English
+        run: ./simulator ../games
+        working-directory: simulator

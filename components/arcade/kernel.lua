@@ -69,6 +69,64 @@ function G.time_text(steps)
   return string.format('%d:%02d.%d', t // 600, t // 10 % 60, t % 10)
 end
 
+-- ── Taal ──
+-- Teksten staan in het Nederlands in de code; tr() zoekt de vertaling op, eerst bij het spel en dan hier. Een spel geeft
+-- zijn vertalingen met translations = {en = {['Einde'] = 'Game over'}}. Zonder vertaling blijft de tekst zoals hij is.
+local LANGUAGES = {'nl', 'en'}
+local shared = {en = {
+  ['1 speler'] = '1 player',
+  ['2 spelers'] = '2 players',
+  ['2 spelers samen'] = '2 players together',
+  ['2 spelers duel'] = '2 player duel',
+  ['1 tegen het scherm'] = '1 against the screen',
+  ['2 tegen elkaar'] = '2 against each other',
+  ['2 samen tegen 2'] = '2 together against 2',
+  ['2 samen'] = '2 together',
+  ['Makkelijk'] = 'Easy',
+  ['Gewoon'] = 'Normal',
+  ['Moeilijk'] = 'Hard',
+  ['Rustig'] = 'Relaxed',
+  ['Snel'] = 'Fast',
+  ['Blauw wint!'] = 'Blue wins!',
+  ['Oranje wint!'] = 'Orange wins!',
+  ['Gewonnen!'] = 'You win!',
+  ['Verloren'] = 'You lose',
+  ['Verslagen'] = 'Defeated',
+  ['Gelijk!'] = 'A draw!',
+  ['Einde'] = 'Game over',
+  ['Punten'] = 'Points',
+  ['Punten '] = 'Points ',
+  ['Klaar?'] = 'Ready?',
+  ['Ronde '] = 'Round ',
+  ['Blauw'] = 'Blue',
+  ['Oranje'] = 'Orange',
+  ['Groen'] = 'Green',
+  ['Roze'] = 'Pink',
+  ['Scherm'] = 'Screen',
+  ['1 of 2 spelers'] = '1 or 2 players', ['Spellen'] = 'Games', ['Stil'] = 'Muted', ['Geluid'] = 'Sound', ['Terug'] = 'Back',
+  ['Geen gamepad: toetsenbord of aanraken'] = 'No gamepad: keyboard or touch',
+  ['Geen spellen gevonden'] = 'No games found',
+  ['Zet ze in de map "spellen" op de USB-stick of in Home Assistant'] = 'Put them on the USB stick or in Home Assistant',
+  ['A of tik: spelen     B: terug     X: taal     Y: geluid'] = 'A or tap: play     B: back     X: language     Y: sound',
+  ['     Meer: omlaag'] = '     More: down',
+  ['Spelers'] = 'Players', ['Niveau'] = 'Level', ['Record: '] = 'Best: ', ['Nieuw record!'] = 'New record!',
+  ['Verder'] = 'Continue', ['Opnieuw'] = 'Restart', ['Stoppen'] = 'Quit', ['Pauze'] = 'Paused',
+  ['Geluid: uit'] = 'Sound: off', ['Geluid: aan'] = 'Sound: on', ['A: nog een keer     B: menu'] = 'A: play again     B: menu',
+  ['Dit spel is gestopt door een fout'] = 'This game stopped because of an error',
+  ['Druk op een knop om terug te gaan'] = 'Press a button to go back', ['Geen spel met de naam '] = 'No game called ',
+  ['Home Assistant is niet bereikbaar'] = 'Home Assistant cannot be reached',
+  ['Geen spellen in Home Assistant'] = 'No games in Home Assistant',
+}}
+local language = LANGUAGES[_load('taal')] or _language()
+local game                -- het lopende spel: zijn globale variabelen
+function G.tr(s)
+  local own = game and rawget(game, 'translations')
+  own = own and own[language]
+  local general = shared[language]
+  return own and own[s] or general and general[s] or s
+end
+function G.lang() return language end
+
 -- ── Geluid ──
 local muted = _load('dempen') == 1
 local raw_sfx = sfx
@@ -110,26 +168,34 @@ local icons = {}
 local function read_carts()
   for i = 1, _carts() do
     local name, source = _cart(i)
-    local c = {name = name, index = i, title = name, about = '', color = OCEAN}
-    for key, value in source:sub(1, 1200):gmatch('%-%- (%a+): ([^\r\n]+)') do
-      if key == 'titel' then c.title = value
-      elseif key == 'tekst' then c.about = value
-      elseif key == 'kleur' then c.color = tonumber(value) or OCEAN
-      elseif key == 'spelers' then c.who = value
+    -- Per taal, met '' voor een regel zonder taal erbij
+    local c = {name = name, index = i, titles = {[''] = name}, texts = {[''] = ''}, color = OCEAN}
+    for key, code, value in source:sub(1, 1600):gmatch('%-%- (%a+)%.?(%a*): ([^\r\n]+)') do
+      if key == 'titel' or key == 'title' then c.titles[code] = value
+      elseif key == 'tekst' or key == 'text' then c.texts[code] = value
+      elseif key == 'kleur' or key == 'color' then c.color = tonumber(value) or OCEAN
+      elseif key == 'spelers' or key == 'players' then c.who = value
       elseif key == 'start' then c.launch = value
-      elseif key == 'icoon' then
+      elseif key == 'icoon' or key == 'icon' then
         local good, s = pcall(sprite, value)
         if good then c.icon = s else log(name .. ': ' .. s) end
       end
     end
     carts[#carts + 1] = c
   end
+end
+-- Namen in de gekozen taal, en daarop gesorteerd
+local function name_carts()
+  for _, c in ipairs(carts) do
+    c.title = c.titles[language] or c.titles['']
+    c.about = c.texts[language] or c.texts['']
+  end
   table.sort(carts, function(a, b) return a.title < b.title end)
 end
 
 local state = 'menu'
 local cur = 1             -- gekozen spel
-local cart, game, info    -- lopend spel
+local cart, info          -- lopend spel
 local mode, level, row = 1, 1, 3
 local result, wait = nil, 0
 local pause_row = 1
@@ -138,6 +204,19 @@ local back, back_color
 local t = 0
 
 local function key(kind) return cart.name .. '/' .. mode .. '/' .. level .. (kind or '') end
+local function next_language()
+  local chosen = carts[cur]
+  for i, l in ipairs(LANGUAGES) do
+    if l == language then
+      i = i % #LANGUAGES + 1
+      language = LANGUAGES[i]
+      _store('taal', i)
+      break
+    end
+  end
+  name_carts()
+  for i, c in ipairs(carts) do if c == chosen then cur = i end end
+end
 function G.best(kind) return _load(key(kind)) end
 
 local function fail(text)
@@ -165,8 +244,8 @@ local function load_game(c)
   local good, e = xpcall(chunk, _traceback)
   if not good then return fail(e) end
   info = env.info or {}
-  info.modes = info.modes or {'1 speler'}
-  info.levels = info.levels or {'Gewoon'}
+  info.modes = info.modes or {tr'1 speler'}
+  info.levels = info.levels or {tr'Gewoon'}
   mode = clamp(_load(c.name .. '/mode'), 1, #info.modes)
   level = _load(c.name .. '/level')
   if level < 1 or level > #info.levels then level = clamp(info.level or 1, 1, #info.levels) end
@@ -256,6 +335,7 @@ local function menu_update()
   end
   if tapped(440, 0, 72, 30) then _quit() return end
   if tapped(370, 0, 66, 30) or anyp(Y) then muted = not muted _store('dempen', muted and 1 or 0) blip() end
+  if tapped(322, 0, 46, 30) or anyp(X) then next_language() blip() return end
   if #carts > PAGE and tapped(0, 262, W, 38) then cur = (page + PAGE) % #carts + 1 end
   if anyp(A) then ok() load_game(carts[cur]) elseif anyp(B) or anyp(SELECT) then _quit() end
 end
@@ -290,15 +370,16 @@ end
 
 local function menu_draw()
   backdrop()
-  text('Spellen', 10, 5, WHITE, 2, 0, BLACK)
+  text(tr'Spellen', 10, 5, WHITE, 2, 0, BLACK)
   local a, b = gamepads()
   local pads = (a and 1 or 0) + (b and 1 or 0)
-  text(pads == 0 and 'Geen gamepad: toetsenbord of aanraken' or pads == 1 and '1 gamepad' or '2 gamepads', 130, 11, SILVER)
-  button(muted and 'Stil' or 'Geluid', 374, 5, 58, 22, not muted, TEAL)
-  button('Terug', 444, 5, 60, 22, false)
+  text(pads == 0 and tr'Geen gamepad: toetsenbord of aanraken' or pads == 1 and '1 gamepad' or '2 gamepads', 98, 11, SILVER)
+  button(language:upper(), 326, 5, 40, 22, true, OCEAN)
+  button(muted and tr'Stil' or tr'Geluid', 374, 5, 58, 22, not muted, TEAL)
+  button(tr'Terug', 444, 5, 60, 22, false)
   if #carts == 0 then
-    ctext('Geen spellen gevonden', 110, WHITE, 2)
-    ctext('Zet ze in de map "spellen" op de USB-stick of in Home Assistant', 150, SILVER)
+    ctext(tr'Geen spellen gevonden', 110, WHITE, 2)
+    ctext(tr'Zet ze in de map "spellen" op de USB-stick of in Home Assistant', 150, SILVER)
     return
   end
   local page = (cur - 1) // PAGE * PAGE
@@ -321,8 +402,8 @@ local function menu_draw()
   end
   local c = carts[cur]
   text(c.about, 10, 264, WHITE)
-  if _note() ~= '' and t < 600 then text(_note(), W - 10, 264, ORANGE, 1, 2) end
-  text((c.who or '1 speler') .. '     A of tik: spelen     B: terug     Y: geluid' .. (#carts > PAGE and '     Meer: omlaag' or ''), 10, 281, SILVER)
+  if _note() ~= '' and t < 600 then text(tr(_note()), W - 10, 264, ORANGE, 1, 2) end
+  text(tr(c.who or '1 speler') .. '     ' .. tr'A of tik: spelen     B: terug     X: taal     Y: geluid' .. (#carts > PAGE and tr'     Meer: omlaag' or ''), 10, 281, SILVER)
 end
 
 local function change(list, value, d) return (value - 1 + d) % #list + 1 end
@@ -347,7 +428,7 @@ local function setup_draw()
   backdrop(cart.color)
   if cart.icon then glow(54, 54, 60, WHITE, 0.3) spr(cart.icon, 18, 18 + floor(sin(t * 0.06) * 3), 0, 9) end
   text(cart.title, 106, 16, WHITE, 3, 0, BLACK)
-  button('Terug', 444, 5, 60, 22, false)
+  button(tr'Terug', 444, 5, 60, 22, false)
   local y = 54
   for _, line in ipairs(info.help or {cart.about}) do
     for _, l in ipairs(wrap(line, 390)) do text(l, 106, y, ICE) y = y + 14 end
@@ -358,13 +439,13 @@ local function setup_draw()
     if #list > 1 then text('<', 152, py + 7, WHITE) text('>', 356, py + 7, WHITE) end
     text(list[value], 256, py + 7, WHITE, 1, 1)
   end
-  pickrow(1, 'Spelers', info.modes, mode, 172)
-  pickrow(2, 'Niveau', info.levels, level, 202)
+  pickrow(1, tr'Spelers', info.modes, mode, 172)
+  pickrow(2, tr'Niveau', info.levels, level, 202)
   box(140, 236, 232, 36, mixc(row == 3 and GREEN or TEAL, WHITE, 0.25), 8)
   box(140, 237, 232, 35, row == 3 and GREEN or TEAL, 8)
   text('Start', 256, 243, WHITE, 2, 1, BLACK)
   local b = best()
-  if b ~= 0 then text('Record: ' .. score_text(b), 256, 280, YELLOW, 1, 1) end
+  if b ~= 0 then text(tr'Record: ' .. score_text(b), 256, 280, YELLOW, 1, 1) end
 end
 
 local choices = {'Verder', 'Opnieuw', 'Geluid', 'Stoppen'}
@@ -394,9 +475,9 @@ local function pause_draw()
   box(154, 66, 204, 192, BLACK, 12, 0.4)
   box(156, 66, 200, 188, mixc(NAVY, SKY, 0.4), 10)
   box(157, 67, 198, 186, NAVY, 9)
-  text('Pauze', 256, 76, WHITE, 2, 1)
+  text(tr'Pauze', 256, 76, WHITE, 2, 1)
   for i, c in ipairs(choices) do
-    button(i == 3 and (muted and 'Geluid: uit' or 'Geluid: aan') or c, 176, 78 + i * 34, 160, 28, i == pause_row)
+    button(i == 3 and (muted and tr'Geluid: uit' or tr'Geluid: aan') or tr(c), 176, 78 + i * 34, 160, 28, i == pause_row)
   end
 end
 
@@ -411,9 +492,9 @@ local function result_draw()
   if result.detail then ctext(result.detail, y, ICE) y = y + 18 end
   if result.score then
     ctext(score_text(result.score), y - 4, YELLOW, 2)
-    ctext(result.record and (t // 15 % 2 == 0 and 'Nieuw record!' or '') or 'Record: ' .. score_text(result.best), y + 22, result.record and LIME or SILVER)
+    ctext(result.record and (t // 15 % 2 == 0 and tr'Nieuw record!' or '') or tr'Record: ' .. score_text(result.best), y + 22, result.record and LIME or SILVER)
   end
-  ctext('A: nog een keer     B: menu', 56 + h, SILVER)
+  ctext(tr'A: nog een keer     B: menu', 56 + h, SILVER)
 end
 
 function _update()
@@ -457,12 +538,12 @@ function _draw()
   elseif state == 'pause' then pause_draw() end
   if state == 'error' then
     cls(PLUM)
-    text('Dit spel is gestopt door een fout', 10, 10, WHITE, 2)
+    text(tr'Dit spel is gestopt door een fout', 10, 10, WHITE, 2)
     local y = 44
     for line in message:gmatch('[^\n]+') do
       for _, l in ipairs(wrap(line, 490)) do if y < 270 then text(l, 10, y, ICE) y = y + 13 end end
     end
-    text('Druk op een knop om terug te gaan', 10, 284, YELLOW)
+    text(tr'Druk op een knop om terug te gaan', 10, 284, YELLOW)
   end
 end
 
@@ -479,7 +560,7 @@ function _start(name, m, l)
       return
     end
   end
-  fail('Geen spel met de naam ' .. name)
+  fail(tr'Geen spel met de naam ' .. name)
 end
 function _set_pause(on) if on and state == 'play' and not result then state = 'pause' pause_row = 1 end end
 function _state() return state, message, result and result.title, result and result.score, #carts end
@@ -487,3 +568,4 @@ function _cart_info(i) local c = carts[i] if c.launch then return c.name, 0, 0 e
 
 touchpad(false)
 read_carts()
+name_carts()

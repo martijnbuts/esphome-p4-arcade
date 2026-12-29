@@ -1,14 +1,28 @@
 -- titel: Bommenmeester
+-- titel.en: Bomb Master
 -- tekst: Blaas de kratten op, zoek krachten en versla monsters of elkaar.
+-- tekst.en: Blow up the crates, find powers and beat monsters or each other.
 -- icoon: .....88. ....5..8 ...11... ..1111.. .11l111. .111111. .111111. ..1111..
 -- kleur: 5
 -- spelers: 1 of 2 spelers
+translations = {en = {
+  ['Duel met 4'] = 'Duel with 4',
+  ['A legt een bom. B trapt een bom weg als je de laars hebt.'] = 'A drops a bomb. B kicks a bomb away if you have the boot.',
+  ['Samen: versla alle monsters en zoek de deur onder een krat. Er zijn 10 velden.'] = 'Together: beat all monsters and find the door under a crate. There are 10 fields.',
+  ['Duel: twee spelers en twee robots, wie blijft over? Eerste met 3 rondes wint.'] = 'Duel: two players and two robots, who is left? First to win 3 rounds.',
+  ['Meester van de bommen!'] = 'Master of bombs!',
+  ['Veld '] = 'Field ',
+  ['Groen wint!'] = 'Green wins!',
+  ['Roze wint!'] = 'Pink wins!',
+  ['Het veld krimpt!'] = 'The field is shrinking!',
+}}
+
 info = {
-  modes = {'1 speler', '2 spelers samen', 'Duel met 4'}, players = {1, 2, 2},
-  levels = {'Makkelijk', 'Gewoon', 'Moeilijk'}, level = 1,
-  help = {'A legt een bom. B trapt een bom weg als je de laars hebt.',
-    'Samen: versla alle monsters en zoek de deur onder een krat. Er zijn 10 velden.',
-    'Duel: twee spelers en twee robots, wie blijft over? Eerste met 3 rondes wint.'}}
+  modes = {tr'1 speler', tr'2 spelers samen', tr'Duel met 4'}, players = {1, 2, 2},
+  levels = {tr'Makkelijk', tr'Gewoon', tr'Moeilijk'}, level = 1,
+  help = {tr'A legt een bom. B trapt een bom weg als je de laars hebt.',
+    tr'Samen: versla alle monsters en zoek de deur onder een krat. Er zijn 10 velden.',
+    tr'Duel: twee spelers en twee robots, wie blijft over? Eerste met 3 rondes wint.'}}
 local T, MW, MH, OX, OY = 20, 25, 13, 6, 32
 local grid, men, foes, bombs, fires, items, stage, score, lives, clock, mode, level, door, wait, done, round
 local DX, DY = {1, 0, -1, 0}, {0, 1, 0, -1}
@@ -329,12 +343,12 @@ function update()
           score = score + 500 * stage
           stage = stage + 1
           sfx(0, 400, 1600, 600, 0.5)
-          if stage > 10 then finish('Meester van de bommen!', score + lives * 500) else build() end
+          if stage > 10 then finish(tr'Meester van de bommen!', score + lives * 500) else build() end
           return
         end
       end
     end
-    if not any then finish('Einde', score, 'Veld ' .. stage) end
+    if not any then finish(tr'Einde', score, tr'Veld ' .. stage) end
   else
     -- Na anderhalve minuut wordt het veld steeds kleiner
     shrink = shrink - 1
@@ -353,7 +367,7 @@ function update()
       if done == 0 then
         if last then
           last.wins = last.wins + 1
-          if last.wins >= 3 then finish(({'Blauw wint!', 'Oranje wint!', 'Groen wint!', 'Roze wint!'})[last.i]) return end
+          if last.wins >= 3 then finish(({tr'Blauw wint!', tr'Oranje wint!', tr'Groen wint!', tr'Roze wint!'})[last.i]) return end
         end
         round = round + 1
         build()
@@ -404,12 +418,12 @@ function draw()
       text('B' .. m.max .. ' V' .. m.power .. (m.kick and ' L' or ''), x + 34, 8, SILVER)
     end
   else
-    text('Punten ' .. score, 8, 9, WHITE)
-    ctext('Veld ' .. stage .. '   monsters ' .. #foes, 9, SILVER)
+    text(tr'Punten ' .. score, 8, 9, WHITE)
+    ctext(tr'Veld ' .. stage .. '   monsters ' .. #foes, 9, SILVER)
     spr(LOOKS[1][1], W - 60, 8) text('x' .. lives, W - 44, 9, WHITE)
     text('B' .. men[1].max .. ' V' .. men[1].power .. (men[1].kick and ' L' or ''), 110, 9, SKY)
     if men[2] then text('B' .. men[2].max .. ' V' .. men[2].power .. (men[2].kick and ' L' or ''), 380, 9, ORANGE) end
   end
-  if mode == 3 and shrink < 200 and shrink > -60 and clock % 20 < 12 then ctext('Het veld krimpt!', 140, YELLOW, 2, BLACK) end
-  if wait > 0 then ctext(mode == 3 and 'Ronde ' .. round or 'Veld ' .. stage, 130, WHITE, 4, BLACK) end
+  if mode == 3 and shrink < 200 and shrink > -60 and clock % 20 < 12 then ctext(tr'Het veld krimpt!', 140, YELLOW, 2, BLACK) end
+  if wait > 0 then ctext(mode == 3 and tr'Ronde ' .. round or tr'Veld ' .. stage, 130, WHITE, 4, BLACK) end
 end

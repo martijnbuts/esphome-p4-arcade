@@ -4,6 +4,7 @@
 //   simulator games shot race out.ppm 600   picture of one game after 600 steps ("menu" for the menu)
 //   simulator games film race dir 600 2     every 2nd frame as dir/00000.ppm, ...
 //
+// Set GAME_LANGUAGE=nl for Dutch.
 // The exit code is 1 if a game stopped with an error.
 
 #include "../components/arcade/engine.h"
@@ -111,6 +112,8 @@ static int play(const std::vector<Cartridge> &games, const char *name, int mode,
   Computer computer;
   computer.state += mode * 977 + level * 31;
   Engine engine(&computer);
+  const char *language = getenv("GAME_LANGUAGE");
+  engine.set_language(language != nullptr ? language : "en");
   memset(shown, 0, sizeof(shown));
   if (!engine.begin(std::vector<Cartridge>(games)))
     return 1;

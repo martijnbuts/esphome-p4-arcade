@@ -6,7 +6,8 @@ working next to it.
 
 ![A few of the games](docs/images/demo.gif)
 
-The games and the menu are in **Dutch**. Everything a game shows is plain text in its own `.lua` file.
+The menu and all games are in **English and Dutch**. Switch with the EN/NL button in the menu, or X on a gamepad; the
+screen remembers it.
 
 ## What you get
 
@@ -48,6 +49,7 @@ If there is a USB stick or SD card, the screen keeps a copy there, so that the g
 | `font` | Font for the messages while loading. Required |
 | `url` | Folder on a web server with the games and `index.txt` |
 | `directories` | Folders on a stick or card with `.lua` files |
+| `language` | `en` (default) or `nl`, until the player picks a language in the menu |
 | `hid_ids` | `usb_hid` devices: gamepads, keyboard, mouse |
 | `speaker`, `volume` | Mono speaker at 22050 Hz; put a `resampler` in between |
 | `headphones` | `speaker` and `usb_speaker`: a USB headset gets the sound while it is plugged in |
@@ -99,7 +101,7 @@ make test                                  # all games, modes and levels with ra
   [p1ngb4ck](https://github.com/p1ngb4ck/esphome) and [martijnbuts/usb](https://github.com/martijnbuts/usb), pinned to a
   commit.
 - The component reads a protected member of `mipi_dsi` to reach the panel memory. A change in ESPHome can break that.
-- Comments in the source are in Dutch.
+- Comments in the source are in Dutch, and so are the texts in the code; `translations` in each game holds the English.
 
 ## Licence and thanks
 

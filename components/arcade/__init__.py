@@ -30,6 +30,7 @@ CONF_BUILTIN = "builtin"
 CONF_DIRECTORIES = "directories"
 CONF_HEADPHONES = "headphones"
 CONF_HID_IDS = "hid_ids"
+CONF_LANGUAGE = "language"
 CONF_ON_CLOSE = "on_close"
 CONF_ON_EXIT = "on_exit"
 CONF_ON_LAUNCH = "on_launch"
@@ -75,6 +76,8 @@ CONFIG_SCHEMA = cv.All(
             cv.Optional(CONF_BUILTIN, default={}): cv.Schema(
                 {cv.string_strict: cv.string_strict}
             ),
+            # Taal zolang de speler er in het menu geen gekozen heeft
+            cv.Optional(CONF_LANGUAGE, default="en"): cv.one_of("nl", "en", lower=True),
             cv.Optional(CONF_HID_IDS, default=[]): cv.ensure_list(_hid_input),
             cv.Optional(CONF_SPEAKER): cv.use_id(speaker.Speaker),
             # Stereo, 48 kHz; usb_speaker is de speaker van usb_audio waar speaker op uitkomt
@@ -129,6 +132,7 @@ async def to_code(config: ConfigType) -> None:
         )
     if speaker_id := config.get(CONF_SPEAKER):
         cg.add(var.set_speaker(await cg.get_variable(speaker_id)))
+    cg.add(var.set_language(config[CONF_LANGUAGE]))
     cg.add(var.set_volume(config[CONF_VOLUME]))
     cg.add(var.set_pause_timeout(config[CONF_PAUSE_TIMEOUT]))
     for key, (method, arguments) in TRIGGERS.items():

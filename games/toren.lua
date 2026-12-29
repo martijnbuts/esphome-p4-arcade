@@ -1,21 +1,49 @@
 -- titel: Torenwacht
+-- titel.en: Tower Watch
 -- tekst: Bouw torens langs het pad en hou 20 golven monsters tegen.
+-- tekst.en: Build towers along the path and hold off 20 waves of monsters.
 -- icoon: l.ll.l.. llllll.. .llll... .l00l... .llll... .llll..r lllllrrr llllll.r
 -- kleur: 11
 -- spelers: 1 of 2 spelers
+translations = {en = {
+  ['Beweeg je vakje met de stick. A = bouwen of verbeteren, B = verkopen.'] = 'Move your square with the stick. A = build or upgrade, B = sell.',
+  ['X of Y kiest een andere toren. L of R stuurt de volgende golf meteen, voor extra geld.'] = 'X or Y picks another tower. L or R sends the next wave now, for extra money.',
+  ['Met aanraken: kies onderaan een toren en tik op een vak.'] = 'With touch: pick a tower at the bottom and tap a square.',
+  ['Boog'] = 'Bow',
+  ['Snel en goedkoop'] = 'Fast and cheap',
+  ['Kanon'] = 'Cannon',
+  ['Raakt een groep'] = 'Hits a group',
+  ['IJs'] = 'Ice',
+  ['Maakt ze langzaam'] = 'Slows them down',
+  ['Bliksem'] = 'Bolt',
+  ['Springt over op 3'] = 'Jumps to 3',
+  ['Ver'] = 'Far',
+  ['Heel ver, heel hard'] = 'Very far, very hard',
+  ['Ze zijn erdoor!'] = 'They got through!',
+  ['Golf '] = 'Wave ',
+  ['Alles verdedigd!'] = 'All waves stopped!',
+  [' van 20'] = ' of 20',
+  ['Verkoop'] = 'Sell',
+  ['Golf!'] = 'Wave!',
+  [' niveau '] = ' level ',
+  ['A: beter '] = 'A: upgrade ',
+  ['Hoogste niveau'] = 'Highest level',
+  ['. L/R: volgende golf'] = '. L/R: next wave',
+}}
+
 info = {
-  modes = {'1 speler', '2 spelers samen'}, players = {1, 2}, touch = true,
-  levels = {'Makkelijk', 'Gewoon', 'Moeilijk'}, level = 1,
-  help = {'Beweeg je vakje met de stick. A = bouwen of verbeteren, B = verkopen.',
-    'X of Y kiest een andere toren. L of R stuurt de volgende golf meteen, voor extra geld.',
-    'Met aanraken: kies onderaan een toren en tik op een vak.'}}
+  modes = {tr'1 speler', tr'2 spelers samen'}, players = {1, 2}, touch = true,
+  levels = {tr'Makkelijk', tr'Gewoon', tr'Moeilijk'}, level = 1,
+  help = {tr'Beweeg je vakje met de stick. A = bouwen of verbeteren, B = verkopen.',
+    tr'X of Y kiest een andere toren. L of R stuurt de volgende golf meteen, voor extra geld.',
+    tr'Met aanraken: kies onderaan een toren en tik op een vak.'}}
 local T, MW, MH, OY = 20, 25, 12, 22
 local KINDS = {
-  {name = 'Boog', cost = 50, range = 62, rate = 24, dmg = 9, color = LIME, text = 'Snel en goedkoop'},
-  {name = 'Kanon', cost = 90, range = 58, rate = 62, dmg = 24, splash = 26, color = GREY, text = 'Raakt een groep'},
-  {name = 'IJs', cost = 70, range = 50, rate = 40, dmg = 4, slow = 90, splash = 22, color = CYAN, text = 'Maakt ze langzaam'},
-  {name = 'Bliksem', cost = 130, range = 72, rate = 46, dmg = 15, chain = 3, color = PURPLE, text = 'Springt over op 3'},
-  {name = 'Ver', cost = 160, range = 150, rate = 95, dmg = 70, color = RED, text = 'Heel ver, heel hard'}}
+  {name = tr'Boog', cost = 50, range = 62, rate = 24, dmg = 9, color = LIME, text = tr'Snel en goedkoop'},
+  {name = tr'Kanon', cost = 90, range = 58, rate = 62, dmg = 24, splash = 26, color = GREY, text = tr'Raakt een groep'},
+  {name = tr'IJs', cost = 70, range = 50, rate = 40, dmg = 4, slow = 90, splash = 22, color = CYAN, text = tr'Maakt ze langzaam'},
+  {name = tr'Bliksem', cost = 130, range = 72, rate = 46, dmg = 15, chain = 3, color = PURPLE, text = tr'Springt over op 3'},
+  {name = tr'Ver', cost = 160, range = 150, rate = 95, dmg = 70, color = RED, text = tr'Heel ver, heel hard'}}
 local FOES = {
   {hp = 26, v = 0.62, gold = 5, color = GREEN, r = 5}, {hp = 18, v = 1.15, gold = 5, color = YELLOW, r = 4}, {hp = 85, v = 0.42, gold = 10, color = RUST, r = 7},
   {hp = 45, v = 0.7, gold = 8, color = PINK, r = 5, fly = true}, {hp = 700, v = 0.3, gold = 90, color = PURPLE, r = 11}}
@@ -187,8 +215,8 @@ function update()
     s.x, s.y = s.x + dx / d * s.v, s.y + dy / d * s.v
   end)
   each(fx, function(f) f.t = f.t - 1 return f.t <= 0 end)
-  if lives <= 0 then lives = 0 finish('Ze zijn erdoor!', score, 'Golf ' .. wave)
-  elseif wave >= 20 and #queue == 0 and #foes == 0 then finish('Alles verdedigd!', score + lives * 100 + gold) end
+  if lives <= 0 then lives = 0 finish(tr'Ze zijn erdoor!', score, tr'Golf ' .. wave)
+  elseif wave >= 20 and #queue == 0 and #foes == 0 then finish(tr'Alles verdedigd!', score + lives * 100 + gold) end
 end
 local function field()
   cls(GREEN)
@@ -253,7 +281,7 @@ function draw()
   parts()
   hud(OY)
   circf(12, 11, 5, YELLOW) text(gold, 22, 5, YELLOW) circf(84, 9, 3, RED) circf(89, 9, 3, RED) tri(81, 10, 92, 10, 86, 16, RED) text(lives, 97, 5, WHITE)
-  ctext('Golf ' .. wave .. ' van 20', 5, WHITE) text(score, W - 40, 5, SILVER, 1, 2)
+  ctext(tr'Golf ' .. wave .. tr' van 20', 5, WHITE) text(score, W - 40, 5, SILVER, 1, 2)
   if wave < 20 then rectf(340, 9, 80, 4, DARK) rectf(340, 9, 80 * (1 - math.min(1, timer / 1500)), 4, ORANGE) end
   grad(0, OY + MH * T, W, 40, mixc(NAVY, WHITE, 0.12), mixc(NAVY, BLACK, 0.35)) rectf(0, OY + MH * T, W, 0.5, SKY, 0.5)
   for i, k in ipairs(KINDS) do
@@ -266,7 +294,7 @@ function draw()
   end
   local t = tower_at(cursors[1].x, cursors[1].y)
   if touch_mode() then
-    box(374, 264, 62, 34, PLUM, 5) text('Verkoop', 405, 275, WHITE, 1, 1) box(440, 264, 70, 34, TEAL, 5) text('Golf!', 475, 275, WHITE, 1, 1)
-  elseif t then text(KINDS[t.kind].name .. ' niveau ' .. t.level, 376, 268, WHITE) text(t.level < 4 and 'A: beter ' .. math.floor(KINDS[t.kind].cost * (0.7 + t.level * 0.5)) or 'Hoogste niveau', 376, 282, SILVER)
-  else for i, l in ipairs(wrap(KINDS[cursors[1].kind].text .. '. L/R: volgende golf', 134)) do text(l, 376, 254 + i * 14, SILVER) end end
+    box(374, 264, 62, 34, PLUM, 5) text(tr'Verkoop', 405, 275, WHITE, 1, 1) box(440, 264, 70, 34, TEAL, 5) text(tr'Golf!', 475, 275, WHITE, 1, 1)
+  elseif t then text(KINDS[t.kind].name .. tr' niveau ' .. t.level, 376, 268, WHITE) text(t.level < 4 and tr'A: beter ' .. math.floor(KINDS[t.kind].cost * (0.7 + t.level * 0.5)) or tr'Hoogste niveau', 376, 282, SILVER)
+  else for i, l in ipairs(wrap(KINDS[cursors[1].kind].text .. tr'. L/R: volgende golf', 134)) do text(l, 376, 254 + i * 14, SILVER) end end
 end

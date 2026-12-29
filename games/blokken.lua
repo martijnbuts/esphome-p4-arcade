@@ -1,14 +1,32 @@
 -- titel: Blokkentoren
+-- titel.en: Block Tower
 -- tekst: Vallende blokken met voorraad, combo's en een duel met strafrijen.
+-- tekst.en: Falling blocks with a hold slot, combos and a duel with penalty rows.
 -- icoon: ....jj.. ....jj.. 88..jj.. 88..jj.. 88rrrraa 88rrrraa q8hh5aa. qqqh55a.
 -- kleur: 17
 -- spelers: 1 of 2 spelers
+translations = {en = {
+  ['Links en rechts schuiven, omlaag is sneller, omhoog laat vallen.'] = 'Left and right move, down is faster, up drops the block.',
+  ['A en B draaien, X, Y, L of R legt het blok in de voorraad.'] = 'A and B rotate. X, Y, L or R holds the block for later.',
+  ['In het duel stuur je strafrijen: 2, 3 of 4 rijen tegelijk en combo\'s tellen het meest.'] = 'In a duel you send penalty rows: 2, 3 or 4 rows at once and combos count most.',
+  ['Rij!'] = 'Row!',
+  ['Dubbel!'] = 'Double!',
+  ['Drie!'] = 'Triple!',
+  ['VIER!'] = 'FOUR!',
+  ['Vol!'] = 'Full!',
+  [' rijen'] = ' rows',
+  ['Straks'] = 'Next',
+  ['Voorraad'] = 'Hold',
+  ['Rijen'] = 'Rows',
+  ['Tempo'] = 'Speed',
+}}
+
 info = {
-  modes = {'1 speler', '2 spelers duel', '1 tegen het scherm'}, players = {1, 2, 1},
-  levels = {'Rustig', 'Gewoon', 'Snel'}, level = 2,
-  help = {'Links en rechts schuiven, omlaag is sneller, omhoog laat vallen.',
-    'A en B draaien, X, Y, L of R legt het blok in de voorraad.',
-    'In het duel stuur je strafrijen: 2, 3 of 4 rijen tegelijk en combo\'s tellen het meest.'}}
+  modes = {tr'1 speler', tr'2 spelers duel', tr'1 tegen het scherm'}, players = {1, 2, 1},
+  levels = {tr'Rustig', tr'Gewoon', tr'Snel'}, level = 2,
+  help = {tr'Links en rechts schuiven, omlaag is sneller, omhoog laat vallen.',
+    tr'A en B draaien, X, Y, L of R legt het blok in de voorraad.',
+    tr'In het duel stuur je strafrijen: 2, 3 of 4 rijen tegelijk en combo\'s tellen het meest.'}}
 local BW, BH, S = 10, 20, 13
 local SHAPES = {
   {{0,1},{1,1},{2,1},{3,1}, n = 4}, {{0,0},{0,1},{1,1},{2,1}, n = 3}, {{2,0},{0,1},{1,1},{2,1}, n = 3},
@@ -79,7 +97,7 @@ local function place(b)
     b.lines = b.lines + cleared
     local l = level + b.lines // 10
     b.score = b.score + ({100, 300, 500, 800})[cleared] * l + (b.combo - 1) * 50 * l
-    b.note, b.note_t = ({'Rij!', 'Dubbel!', 'Drie!', 'VIER!'})[cleared] .. (b.combo > 1 and ' x' .. b.combo or ''), 60
+    b.note, b.note_t = ({tr'Rij!', tr'Dubbel!', tr'Drie!', tr'VIER!'})[cleared] .. (b.combo > 1 and ' x' .. b.combo or ''), 60
     b.flash = 6
     sfx(0, 400 + cleared * 100, 800 + cleared * 200, 120 + cleared * 60, 0.4)
     local send = ({0, 1, 2, 4})[cleared] + (b.combo > 2 and 1 or 0)
@@ -198,11 +216,11 @@ function update()
     ::next::
   end
   if mode == 1 then
-    if boards[1].dead then finish('Vol!', boards[1].score, boards[1].lines .. ' rijen') end
+    if boards[1].dead then finish(tr'Vol!', boards[1].score, boards[1].lines .. tr' rijen') end
   elseif boards[1].dead or boards[2].dead then
     local first = boards[2].dead
-    if mode == 2 then finish(first and 'Blauw wint!' or 'Oranje wint!', nil, boards[1].score .. ' - ' .. boards[2].score)
-    else finish(first and 'Gewonnen!' or 'Verloren', first and boards[1].score or nil, boards[1].lines .. ' rijen') end
+    if mode == 2 then finish(first and tr'Blauw wint!' or tr'Oranje wint!', nil, boards[1].score .. ' - ' .. boards[2].score)
+    else finish(first and tr'Gewonnen!' or tr'Verloren', first and boards[1].score or nil, boards[1].lines .. tr' rijen') end
   end
 end
 local function cell(x, y, k)
@@ -249,15 +267,15 @@ function draw()
     else shade(x0, y0, BW * S, BH * S, BLACK, 0.6) end
     if b.garbage > 0 then rectf(x0 - 9, y0 + BH * S - b.garbage * S, 4, b.garbage * S, RED) end
     local side = x0 + BW * S + 8
-    text('Straks', side, 32, SILVER)
+    text(tr'Straks', side, 32, SILVER)
     for n = 1, 3 do mini(b.queue[n], side, 28 + n * 26) end
-    text('Voorraad', x0 - 60, 32, SILVER)
+    text(tr'Voorraad', x0 - 60, 32, SILVER)
     mini(b.held, x0 - 54, 54)
     text(b.score, x0 + BW * S / 2, 8, WHITE, 1, 1)
-    text('Rijen', side, 150, SILVER) text(b.lines, side, 163, WHITE)
-    text('Tempo', side, 186, SILVER) text(level + b.lines // 10, side, 199, WHITE)
+    text(tr'Rijen', side, 150, SILVER) text(b.lines, side, 163, WHITE)
+    text(tr'Tempo', side, 186, SILVER) text(level + b.lines // 10, side, 199, WHITE)
     if b.note_t then text(b.note, x0 + BW * S / 2, 110 + b.note_t // 2, YELLOW, 2, 1, BLACK) end
-    if mode == 3 and i == 2 then text('Scherm', side, 270, ORANGE) end
+    if mode == 3 and i == 2 then text(tr'Scherm', side, 270, ORANGE) end
   end
   parts()
 end

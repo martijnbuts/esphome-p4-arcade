@@ -288,7 +288,7 @@ struct Engine::Bindings {
       if (c == ' ' || c == '\n' || c == '\r' || c == '\t') {
         if (run > 0) {
           if (w != 0 && run != w)
-            return luaL_error(L, "sprite: rij %d is %d breed in plaats van %d", h + 1, run, w);
+            return luaL_error(L, "sprite: row %d is %d wide instead of %d", h + 1, run, w);
           w = run;
           h++;
         }
@@ -298,7 +298,7 @@ struct Engine::Bindings {
       }
     }
     if (w == 0 || w > 256 || h > 256)
-      return luaL_error(L, "sprite: verkeerde maat");
+      return luaL_error(L, "sprite: wrong size");
     // Tweede argument: andere kleuren, bijvoorbeeld {[27]=18}
     uint16_t colors[32];
     for (int i = 0; i < 32; i++) {
@@ -350,7 +350,7 @@ struct Engine::Bindings {
     if (e->canvas_.image_bytes() < IMAGE_LIMIT)
       sprite->grabbed = e->canvas_.grab(px, py, w, h, lua_toboolean(L, 5));
     if (sprite->grabbed == nullptr)
-      return luaL_error(L, "grab: geen geheugen meer voor plaatjes");
+      return luaL_error(L, "grab: no memory left for pictures");
     return 1;
   }
   // spr(plaatje, x, y, spiegelen, schaal, kleur)
@@ -377,7 +377,7 @@ struct Engine::Bindings {
   static int new_map(lua_State *L) {
     const int w = integer(L, 1), h = integer(L, 2);
     if (w < 1 || h < 1 || w > 1024 || h > 1024)
-      return luaL_error(L, "map: verkeerde maat");
+      return luaL_error(L, "map: wrong size");
     const int value = integer(L, 3, 0);
     auto *m = static_cast<Map *>(lua_newuserdatauv(L, sizeof(Map) + w * h, 0));
     m->w = w;
@@ -605,10 +605,7 @@ struct Engine::Bindings {
   }
 
   static uint32_t key_of(lua_State *L) {
-    uint32_t hash = 2166136261u;
-    for (const char *p = luaL_checkstring(L, 1); *p != '\0'; p++)
-      hash = (hash ^ static_cast<uint8_t>(*p)) * 16777619u;
-    return hash == 0 ? 1 : hash;
+    return value_key(luaL_checkstring(L, 1));
   }
   static int load_value(lua_State *L) {
     lua_pushinteger(L, self(L)->host_->load_value(key_of(L)));
@@ -640,6 +637,10 @@ struct Engine::Bindings {
     self(L)->quit_ = true;
     return 0;
   }
+  static int language(lua_State *L) {
+    lua_pushstring(L, self(L)->language_);
+    return 1;
+  }
   static int note(lua_State *L) {
     lua_pushstring(L, self(L)->note_.c_str());
     return 1;
@@ -652,9 +653,9 @@ struct Engine::Bindings {
   static void hook(lua_State *L, lua_Debug *) {
     Engine *e = self(L);
     if (e->host_->should_stop())
-      luaL_error(L, "gestopt");
+      luaL_error(L, "stopped");
     if (e->host_->micros() - e->call_start_ > CALL_LIMIT_US)
-      luaL_error(L, "het spel reageert niet meer");
+      luaL_error(L, "the game does not respond");
   }
   static int traceback(lua_State *L) {
     luaL_traceback(L, L, luaL_tolstring(L, 1, nullptr), 1);
@@ -809,6 +810,7 @@ bool Engine::begin(std::vector<Cartridge> &&cartridges, const std::string &note)
                                              {"_quit", B::quit},
                                              {"_launch", B::launch},
                                              {"_note", B::note},
+                                             {"_language", B::language},
                                              {"log", B::log},
                                              {"_traceback", B::traceback},
                                              {nullptr, nullptr}};

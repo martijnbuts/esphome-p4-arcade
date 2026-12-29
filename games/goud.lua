@@ -1,14 +1,27 @@
 -- titel: Goudgraver
+-- titel.en: Gold Digger
 -- tekst: Graaf tunnels, verzamel goud en pas op voor vallende rotsen.
+-- tekst.en: Dig tunnels, collect gold and watch out for falling rocks.
 -- icoon: ..mmmm.. .moooom. ..4..... ...4..8. ....488. ..888888 .8888888 8888888.
 -- kleur: 31
 -- spelers: 1 of 2 spelers
+translations = {en = {
+  ['2 om het meeste goud'] = '2 for the most gold',
+  ['Graaf met de stick. Rotsen en goud vallen als er niets onder ligt.'] = 'Dig with the stick. Rocks and gold fall when nothing is below them.',
+  ['Duw rotsen opzij. A = dynamiet leggen. B vasthouden = graven zonder te lopen.'] = 'Push rocks aside. A = place dynamite. Hold B = dig without walking.',
+  ['Genoeg goud? Dan gaat de uitgang open. Laat rotsen op monsters vallen!'] = 'Enough gold? Then the exit opens. Drop rocks on the monsters!',
+  ['De hele mijn leeg!'] = 'The whole mine is empty!',
+  ['Mijn '] = 'Mine ',
+  [' van '] = ' of ',
+  ['De uitgang is open!'] = 'The exit is open!',
+}}
+
 info = {
-  modes = {'1 speler', '2 spelers samen', '2 om het meeste goud'}, players = {1, 2, 2},
-  levels = {'Makkelijk', 'Gewoon', 'Moeilijk'}, level = 1,
-  help = {'Graaf met de stick. Rotsen en goud vallen als er niets onder ligt.',
-    'Duw rotsen opzij. A = dynamiet leggen. B vasthouden = graven zonder te lopen.',
-    'Genoeg goud? Dan gaat de uitgang open. Laat rotsen op monsters vallen!'}}
+  modes = {tr'1 speler', tr'2 spelers samen', tr'2 om het meeste goud'}, players = {1, 2, 2},
+  levels = {tr'Makkelijk', tr'Gewoon', tr'Moeilijk'}, level = 1,
+  help = {tr'Graaf met de stick. Rotsen en goud vallen als er niets onder ligt.',
+    tr'Duw rotsen opzij. A = dynamiet leggen. B vasthouden = graven zonder te lopen.',
+    tr'Genoeg goud? Dan gaat de uitgang open. Laat rotsen op monsters vallen!'}}
 local T, MW, MH, OY = 16, 40, 24, 22
 local AIR, DIRT, WALL, ROCK, GOLDN, STEEL, EXIT, BOX = 0, 1, 2, 3, 4, 5, 6, 7
 local world, fall, men, foes, bombs, stage, score, lives, clock, need, got, left, mode, level, camx, camy, wait, tiles, exit_
@@ -172,7 +185,7 @@ function update()
         stage = stage + 1
         sfx(0, 400, 1600, 600, 0.5)
         if stage > 12 then
-          if mode == 3 then finish(men[1].gold > men[2].gold and 'Blauw wint!' or 'Oranje wint!', nil, men[1].gold .. ' - ' .. men[2].gold) else finish('De hele mijn leeg!', score) end
+          if mode == 3 then finish(men[1].gold > men[2].gold and tr'Blauw wint!' or tr'Oranje wint!', nil, men[1].gold .. ' - ' .. men[2].gold) else finish(tr'De hele mijn leeg!', score) end
           return
         end
         for _, o in ipairs(men) do o.tnt = math.max(3, o.tnt) end
@@ -210,7 +223,7 @@ function update()
     local z = 1
     camx = lerp(camx, clamp(sx / alive * T - 248, 0, MW * T - W), 0.1) camy = lerp(camy, clamp(sy / alive * T - 130, 0, MH * T - (H - OY)), 0.1)
   elseif lives <= 0 then
-    if mode == 3 then finish(men[1].gold > men[2].gold and 'Blauw wint!' or 'Oranje wint!', nil, men[1].gold .. ' - ' .. men[2].gold) else finish('Einde', score, 'Mijn ' .. stage) end
+    if mode == 3 then finish(men[1].gold > men[2].gold and tr'Blauw wint!' or tr'Oranje wint!', nil, men[1].gold .. ' - ' .. men[2].gold) else finish(tr'Einde', score, tr'Mijn ' .. stage) end
     return
   end
   if left <= 0 then left = 0 for _, m in ipairs(men) do if not m.dead then m.safe = 0 local x, y = at(m) kill_at(x, y) end end left = 1800 end
@@ -256,12 +269,12 @@ function draw()
   cam()
   parts()
   hud(OY)
-  circf(12, 11, 5, GOLD) text(got .. ' van ' .. need, 22, 5, got >= need and LIME or YELLOW)
+  circf(12, 11, 5, GOLD) text(got .. tr' van ' .. need, 22, 5, got >= need and LIME or YELLOW)
   if mode == 3 then text(men[1].gold, 96, 5, P1) text(men[2].gold, 122, 5, P2) else text(score, W - 10, 5, WHITE, 1, 2) end
-  ctext('Mijn ' .. stage, 5, SILVER)
+  ctext(tr'Mijn ' .. stage, 5, SILVER)
   text('x' .. math.max(0, lives), 170, 5, WHITE)
   text(string.format('%d:%02d', left // 3600, left // 60 % 60), 330, 5, left < 900 and clock % 30 < 15 and RED or WHITE)
   for i, m in ipairs(men) do text('TNT ' .. m.tnt, 330 + i * 50 - 8, 5, i == 1 and P1 or P2) end
-  if wait > 0 then ctext('Mijn ' .. stage, 110, YELLOW, 4, BLACK) end
-  if open_t and open_t % 20 < 14 then ctext('De uitgang is open!', 80, LIME, 2, BLACK) end
+  if wait > 0 then ctext(tr'Mijn ' .. stage, 110, YELLOW, 4, BLACK) end
+  if open_t and open_t % 20 < 14 then ctext(tr'De uitgang is open!', 80, LIME, 2, BLACK) end
 end

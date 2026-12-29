@@ -1,14 +1,25 @@
 -- titel: Stenenbreker
+-- titel.en: Brick Breaker
 -- tekst: Breek alle stenen. Vang krachten: meer ballen, lasers, een breed bat en meer.
+-- tekst.en: Break all bricks. Catch powers: more balls, lasers, a wide bat and more.
 -- icoon: rr55889a rr55889a ........ ...l.... .....l.. ........ ..iiii.. ........
 -- kleur: 16
 -- spelers: 1 of 2 spelers
+translations = {en = {
+  ['Beweeg het bat met de stick of pijltjes. A schiet de bal weg en vuurt de laser af.'] = 'Move the bat with the stick or arrows. A launches the ball and fires the laser.',
+  ['Grijze stenen moet je vaker raken, gouden stenen gaan niet stuk.'] = 'Grey bricks need more hits, golden bricks do not break.',
+  ['Met z\'n tweeën: ieder een eigen bat, samen de levens. Er zijn 12 velden.'] = 'With two: a bat each, shared lives. There are 12 fields.',
+  ['Alle velden klaar!'] = 'All fields done!',
+  ['Veld '] = 'Field ',
+  ['A: schiet de bal weg'] = 'A: launch the ball',
+}}
+
 info = {
-  modes = {'1 speler', '2 spelers samen'}, players = {1, 2},
-  levels = {'Makkelijk', 'Gewoon', 'Moeilijk'}, level = 1,
-  help = {'Beweeg het bat met de stick of pijltjes. A schiet de bal weg en vuurt de laser af.',
-    'Grijze stenen moet je vaker raken, gouden stenen gaan niet stuk.',
-    'Met z\'n tweeën: ieder een eigen bat, samen de levens. Er zijn 12 velden.'}}
+  modes = {tr'1 speler', tr'2 spelers samen'}, players = {1, 2},
+  levels = {tr'Makkelijk', tr'Gewoon', tr'Moeilijk'}, level = 1,
+  help = {tr'Beweeg het bat met de stick of pijltjes. A schiet de bal weg en vuurt de laser af.',
+    tr'Grijze stenen moet je vaker raken, gouden stenen gaan niet stuk.',
+    tr'Met z\'n tweeën: ieder een eigen bat, samen de levens. Er zijn 12 velden.'}}
 local LEVELS = {
   'rrrrrrrrrrrrrr 55555555555555 88888888888888 aaaaaaaaaaaaaa iiiiiiiiiiiiii',
   '......rr...... .....r55r..... ....r5885r.... ...r58aa85r... ..r58aiia85r.. .r58ai##ia85r.',
@@ -187,13 +198,13 @@ function update()
     stage = stage + 1
     score = score + 500
     sfx(0, 400, 1600, 500, 0.5)
-    if stage > #LEVELS then finish('Alle velden klaar!', score + lives * 1000) return end
+    if stage > #LEVELS then finish(tr'Alle velden klaar!', score + lives * 1000) return end
     load_stage() serve()
   elseif #balls == 0 then
     lives = lives - 1
     shake = 15
     sfx(2, 300, 60, 500, 0.5)
-    if lives <= 0 then finish('Einde', score, 'Veld ' .. stage) else for _, b in ipairs(bats) do b.wide, b.laser = nil, nil end serve() end
+    if lives <= 0 then finish(tr'Einde', score, tr'Veld ' .. stage) else for _, b in ipairs(bats) do b.wide, b.laser = nil, nil end serve() end
   end
 end
 local back, back_of
@@ -230,8 +241,8 @@ function draw()
   parts()
   cam()
   hud(24)
-  text('Punten ' .. score, 8, 6, WHITE)
-  ctext('Veld ' .. stage, 6, SILVER)
+  text(tr'Punten ' .. score, 8, 6, WHITE)
+  ctext(tr'Veld ' .. stage, 6, SILVER)
   for i = 1, lives do ball(W - i * 13, 11, 4, CORAL) end
-  if wait > 0 then ctext('Veld ' .. stage, 180, YELLOW, 3, BLACK) elseif balls[1] and balls[1].stuck then ctext('A: schiet de bal weg', 230, SILVER) end
+  if wait > 0 then ctext(tr'Veld ' .. stage, 180, YELLOW, 3, BLACK) elseif balls[1] and balls[1].stuck then ctext(tr'A: schiet de bal weg', 230, SILVER) end
 end
