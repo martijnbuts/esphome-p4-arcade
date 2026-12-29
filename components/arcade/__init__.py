@@ -24,7 +24,7 @@ from esphome.const import (
 from esphome.types import ConfigType
 
 DOMAIN = "arcade"
-DEPENDENCIES = ["lvgl", "font", "psram", "speaker", "hid", "touchscreen"]
+DEPENDENCIES = ["lvgl", "font", "psram", "speaker", "touchscreen"]
 
 CONF_BUILTIN = "builtin"
 CONF_DIRECTORIES = "directories"
@@ -50,7 +50,11 @@ TRIGGERS = {
 
 
 def _hid_input(value):
-    from esphome.components.hid import HIDInput
+    # Alleen nodig voor gamepads; het component hid zit niet in ESPHome zelf
+    try:
+        from esphome.components.hid import HIDInput
+    except ImportError as err:
+        raise cv.Invalid("hid_ids needs the component 'hid', see the README (Gamepads)") from err
 
     return cv.use_id(HIDInput)(value)
 
@@ -121,6 +125,8 @@ async def to_code(config: ConfigType) -> None:
         cg.add(var.add_directory(path))
     if url := config.get(CONF_URL):
         cg.add(var.set_url(url.rstrip("/")))
+    if config[CONF_HID_IDS]:
+        cg.add_define("USE_ARCADE_HID")
     for hid_id in config[CONF_HID_IDS]:
         cg.add(var.add_hid(await cg.get_variable(hid_id)))
     if headphones := config.get(CONF_HEADPHONES):

@@ -1,9 +1,6 @@
 # Arcade on the Waveshare ESP32-P4-WIFI6-Touch-LCD-7B. Everything below "arcade" is the usual set-up of this board.
 esphome:
   name: arcade
-  # usb_host of the fork needs a constant that ESPHome itself does not have
-  build_flags:
-    - -DLOOP_TASK_CORE=1
 
 esp32:
   variant: esp32p4
@@ -24,23 +21,15 @@ esp32:
 external_components:
   - source: github://martijnbuts/esphome-p4-arcade
     components: [arcade]
-  # Gamepads, keyboard and mouse
-  - source:
-      type: git
-      url: https://github.com/p1ngb4ck/esphome
-      ref: 9fb894738eb7db8cc642f7e08aad1e957cbaea60
-    components: [hid]
-  - source:
-      type: git
-      url: https://github.com/martijnbuts/usb
-      ref: c55bae6ced8c63f05b673142fb14027f68ed040d
-    components: [usb_host, usb_hid, lvgl_usb_hid]
+  # USB keyboard and mouse: https://github.com/esphome/esphome/pull/24793
+  # Remove this source once ESPHome has usb_hid itself
+  - source: github://pr#24793
+    components: [usb_hid]
 
 arcade:
   id: games
   font: font_text
   url: http://homeassistant.local:8123/local/games
-  hid_ids: [usb_input]
   speaker: arcade_speaker
   volume: 50%
   on_exit:
@@ -55,14 +44,21 @@ button:
 
 usb_host:
   enable_hubs: true
+  # Keyboards and mice behind a USB 2.0 hub need this. It slows down USB sticks and webcams
+  full_speed_only: true
 
+# Keyboard and mouse. For gamepads, see examples/gamepads.yaml
 usb_hid:
-  - id: usb_input
-    layout: us
-
-# Mouse and keyboard in LVGL. Also needed to build usb_host with ESPHome itself
-lvgl_usb_hid:
-  - hid_id: usb_input
+  on_key_press:
+    - lambda: id(games).key(x, true);
+  on_key_release:
+    - lambda: id(games).key(x, false);
+  on_mouse_move:
+    - lambda: id(games).mouse_move(x, y);
+  on_mouse_button_press:
+    - lambda: id(games).mouse_button(x, true);
+  on_mouse_button_release:
+    - lambda: id(games).mouse_button(x, false);
 
 psram:
   mode: hex

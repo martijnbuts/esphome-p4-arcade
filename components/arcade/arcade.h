@@ -5,7 +5,9 @@
 #include "esphome/core/preferences.h"
 #include "esphome/components/display/display.h"
 #include "esphome/components/font/font.h"
+#ifdef USE_ARCADE_HID
 #include "esphome/components/hid/hid_input.h"
+#endif
 #include "esphome/components/speaker/speaker.h"
 #ifdef USE_USB_AUDIO
 #include "esphome/components/usb_audio/usb_audio.h"
@@ -61,7 +63,9 @@ class Arcade final : public Component, public Host {
   }
   void set_volume(float volume) { this->volume_ = static_cast<int32_t>(volume * 256); }
   void set_pause_timeout(uint32_t ms) { this->pause_timeout_ = ms; }
+#ifdef USE_ARCADE_HID
   void add_hid(hid::HIDInput *input) { this->inputs_.push_back(input); }
+#endif
   void add_directory(const char *path) { this->directories_.push_back(path); }
   void add_builtin(const char *name, const char *source) { this->builtins_.push_back({name, source}); }
   /// Adres van een map op een webserver met de spellen en index.txt, dat hun bestandsnamen noemt
@@ -73,6 +77,11 @@ class Arcade final : public Component, public Host {
   /// Voor testen op afstand: knoppen (bits van Button) van speler 1 of 2, tot de volgende aanroep
   void press(int player, uint16_t buttons);
   void start_game(const std::string &name, int mode, int level);
+  /// Toetsenbord en muis van een ander component, zoals usb_hid. key: code van de HID-pagina "Keyboard"
+  void key(uint8_t key, bool pressed);
+  void mouse_move(int dx, int dy) { this->on_pointer_(dx, dy, this->mouse_buttons_); }
+  /// button: 1 = links
+  void mouse_button(uint8_t button, bool pressed);
 
   template<typename F> void add_on_open_callback(F &&callback) { this->open_callback_.add(std::forward<F>(callback)); }
   template<typename F> void add_on_exit_callback(F &&callback) { this->exit_callback_.add(std::forward<F>(callback)); }
@@ -105,6 +114,7 @@ class Arcade final : public Component, public Host {
   struct Values {
     Value items[VALUES];
   };
+#ifdef USE_ARCADE_HID
   // Een gamepad die mee mag doen, in de volgorde waarin er voor het eerst op een knop gedrukt werd
   struct Gamepad {
     hid::HIDInput *device;  // null = niet meer aangesloten
@@ -112,6 +122,7 @@ class Arcade final : public Component, public Host {
     std::string key;
     uint16_t buttons;
   };
+#endif
   struct Builtin {
     const char *name;
     const char *source;
@@ -130,9 +141,11 @@ class Arcade final : public Component, public Host {
   void set_paused_(bool paused);
   void show_panel_();
   void read_input_();
+#ifdef USE_ARCADE_HID
   void on_key_(hid::HIDInput *input, uint16_t page, uint16_t usage, bool pressed);
-  void on_pointer_(int dx, int dy, uint8_t buttons);
   void check_gamepads_();
+#endif
+  void on_pointer_(int dx, int dy, uint8_t buttons);
 
   static void game_task(void *arg);
   static void audio_task(void *arg);
@@ -153,7 +166,9 @@ class Arcade final : public Component, public Host {
 #endif
   std::atomic<bool> headphones_present_{false};
   std::atomic<int32_t> headphones_volume_{16};
+#ifdef USE_ARCADE_HID
   std::vector<hid::HIDInput *> inputs_;
+#endif
   std::vector<const char *> directories_;
   std::vector<Builtin> builtins_;
   const char *url_{nullptr};
@@ -204,7 +219,9 @@ class Arcade final : public Component, public Host {
   portMUX_TYPE lock_ = portMUX_INITIALIZER_UNLOCKED;
   Input shared_input_{};
   std::atomic<int> players_{1};
+#ifdef USE_ARCADE_HID
   std::vector<Gamepad> gamepads_;
+#endif
   uint32_t keys_[8]{};
   uint16_t remote_[PLAYERS]{};
   uint32_t remote_until_{0};

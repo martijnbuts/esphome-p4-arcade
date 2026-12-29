@@ -14,7 +14,8 @@ screen remembers it.
 - **20 games:** falling blocks, bombs, draughts, gold digging, a platformer, jewels, artillery, a dungeon, a maze, light
   cycles, a moon lander, asteroids, a space shooter, snakes, brick breaking, tanks, tower defence, football, beach
   volleyball and racing.
-- **Gamepads, keyboard or touch.** Whoever presses a button first is player 1. Two players can share one keyboard.
+- **Touch, USB keyboard and mouse, or gamepads.** Two players can share one keyboard. With gamepads, whoever presses a
+  button first is player 1.
 - **Add a game without flashing.** Games are loose files, read from Home Assistant, a USB stick or an SD card.
 - **A game cannot break the screen.** A mistake or an endless loop stops only that game, and the menu shows the message.
 - **Records** are kept in flash.
@@ -50,7 +51,7 @@ If there is a USB stick or SD card, the screen keeps a copy there, so that the g
 | `url` | Folder on a web server with the games and `index.txt` |
 | `directories` | Folders on a stick or card with `.lua` files |
 | `language` | `en` (default) or `nl`, until the player picks a language in the menu |
-| `hid_ids` | `usb_hid` devices: gamepads, keyboard, mouse |
+| `hid_ids` | Only for gamepads, see [below](#keyboard-mouse-and-gamepads) |
 | `speaker`, `volume` | Mono speaker at 22050 Hz; put a `resampler` in between |
 | `headphones` | `speaker` and `usb_speaker`: a USB headset gets the sound while it is plugged in |
 | `pause_timeout` | How long a game waits when another page is in front of it. Default 10 minutes |
@@ -58,6 +59,25 @@ If there is a USB stick or SD card, the screen keeps a copy there, so that the g
 | `on_open`, `on_close`, `on_exit`, `on_launch` | Triggers. Show your own page again in `on_exit` |
 
 Actions: `arcade.open` and `arcade.stop`.
+
+### Keyboard, mouse and gamepads
+
+**Keyboard and mouse** work with `usb_hid` from [esphome#24793](https://github.com/esphome/esphome/pull/24793), a pull
+request for ESPHome. `example.yaml` takes it from there with `github://pr#24793`. The triggers of `usb_hid` pass
+everything on to the arcade: `key()`, `mouse_move()` and `mouse_button()`. Any other source of key codes (HID usage page
+*Keyboard*) can call the same functions.
+
+| | One player | Two players on one keyboard |
+| --- | --- | --- |
+| Move | Arrows or WASD | WASD · arrows |
+| A | Space or Enter | Space · Enter |
+| B | Shift | Left Shift · right Shift |
+| X, Y | Q, E or right Ctrl, `/` | Q, E · right Ctrl, `/` |
+| Pause | Esc or P | Esc or P |
+
+**Gamepads** are not in ESPHome or in that pull request. [`examples/gamepads.yaml`](examples/gamepads.yaml) adds them
+with the components from [p1ngb4ck](https://github.com/p1ngb4ck/esphome) and
+[martijnbuts/usb](https://github.com/martijnbuts/usb), which replace `usb_host` and `usb_hid`.
 
 ## How it is fast enough
 
@@ -97,9 +117,6 @@ make test                                  # all games, modes and levels with ra
 
 - Tested with ESPHome 2027.1.0-dev and ESP-IDF 6.1.1. `example.yaml` has been compiled, but not run as it is: the
   tested screen has a larger configuration.
-- ESPHome itself has no support for USB keyboards, mice and gamepads yet. The example uses the components from
-  [p1ngb4ck](https://github.com/p1ngb4ck/esphome) and [martijnbuts/usb](https://github.com/martijnbuts/usb), pinned to a
-  commit.
 - The component reads a protected member of `mipi_dsi` to reach the panel memory. A change in ESPHome can break that.
 - Comments in the source are in Dutch, and so are the texts in the code; `translations` in each game holds the English.
 

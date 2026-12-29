@@ -84,6 +84,7 @@ template<typename Tag, typename Tag::type MEMBER> struct Reveal {
 template struct Reveal<PanelHandle, &mipi_dsi::MipiDsi::handle_>;
 
 void Arcade::setup() {
+#ifdef USE_ARCADE_HID
   for (auto *input : this->inputs_) {
     input->add_on_key_event_callback(
         [this, input](uint16_t page, uint16_t usage, bool pressed) { this->on_key_(input, page, usage, pressed); });
@@ -92,6 +93,7 @@ void Arcade::setup() {
     });
     input->add_on_devices_callback([this]() { this->check_gamepads_(); });
   }
+#endif
   if (this->speaker_ != nullptr)
     this->speaker_->set_audio_stream_info(audio::AudioStreamInfo(16, 1, SAMPLE_RATE));
   if (this->headphones_ != nullptr)
@@ -454,14 +456,31 @@ void Arcade::loop() {
 
 // ── Invoer ──────────────────────────────────────────────────────────────────
 
+void Arcade::key(uint8_t key, bool pressed) {
+  if (pressed) {
+    this->keys_[key / 32] |= 1u << (key % 32);
+    this->touch_mode_ = false;
+  } else {
+    this->keys_[key / 32] &= ~(1u << (key % 32));
+  }
+}
+
+void Arcade::mouse_button(uint8_t button, bool pressed) {
+  if (button < 1 || button > 8)
+    return;
+  const uint8_t bit = 1u << (button - 1);
+  // Loslaten telt altijd, ook als het spel intussen dicht is
+  if (!pressed) {
+    this->mouse_buttons_ &= ~bit;
+  } else {
+    this->on_pointer_(0, 0, this->mouse_buttons_ | bit);
+  }
+}
+
+#ifdef USE_ARCADE_HID
 void Arcade::on_key_(hid::HIDInput *input, uint16_t page, uint16_t usage, bool pressed) {
   if (page == PAGE_KEYBOARD && usage <= 0xFF) {
-    if (pressed) {
-      this->keys_[usage / 32] |= 1u << (usage % 32);
-      this->touch_mode_ = false;
-    } else {
-      this->keys_[usage / 32] &= ~(1u << (usage % 32));
-    }
+    this->key(usage, pressed);
     return;
   }
   uint16_t button = 0;
@@ -523,6 +542,8 @@ void Arcade::check_gamepads_() {
   }
 }
 
+#endif  // USE_ARCADE_HID
+
 void Arcade::on_pointer_(int dx, int dy, uint8_t buttons) {
   if (this->screen_ == nullptr)
     return;
@@ -563,6 +584,7 @@ void Arcade::read_input_() {
 
   Pad pads[PLAYERS]{};
   int count = 0;
+#ifdef USE_ARCADE_HID
   for (const auto &known : this->gamepads_) {
     if (known.device == nullptr || count == PLAYERS)
       continue;
@@ -573,6 +595,7 @@ void Arcade::read_input_() {
     pad.y = state.axes[hid::PAD_LY] / 32768.0f;
     pad.buttons = known.buttons;
   }
+#endif
   const auto add = [](Pad &to, const Pad &from) {
     to.buttons |= from.buttons;
     if (fabsf(from.x) > fabsf(to.x))
