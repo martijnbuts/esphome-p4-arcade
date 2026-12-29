@@ -115,8 +115,8 @@ make test                                  # all games, modes and levels with ra
 
 ## Good to know
 
-- Tested with ESPHome 2027.1.0-dev and ESP-IDF 6.1.1. `example.yaml` has been compiled, but not run as it is: the
-  tested screen has a larger configuration.
+- Tested with ESPHome 2027.1.0-dev and ESP-IDF 6.1.1, on a screen with a larger configuration and the components from
+  `examples/gamepads.yaml`. `example.yaml` and `examples/gamepads.yaml` have been compiled, but not run as they are.
 - The component reads a protected member of `mipi_dsi` to reach the panel memory. A change in ESPHome can break that.
 - Comments in the source are in Dutch, and so are the texts in the code; `translations` in each game holds the English.
 
