@@ -54,6 +54,14 @@ static constexpr uint16_t PAD_BUTTONS[] = {BUTTON_A,     BUTTON_B,      BUTTON_X
                                            BUTTON_R,     BUTTON_SELECT, BUTTON_START, BUTTON_SELECT, BUTTON_START,
                                            BUTTON_START, BUTTON_L,      BUTTON_R};
 
+// Gewone HID-gamepads. Goedkope PlayStation-modellen nummeren met de klok mee vanaf boven, andere vanaf links tegen de
+// klok in. A is altijd de onderste knop.
+static constexpr uint16_t CLOCKWISE_BUTTONS[] = {BUTTON_Y, BUTTON_B, BUTTON_A, BUTTON_X};
+static constexpr uint16_t COUNTERCLOCKWISE_BUTTONS[] = {BUTTON_X, BUTTON_A, BUTTON_B, BUTTON_Y};
+// Vanaf knop 5: L1, R1, L2, R2, Select, Start
+static constexpr uint16_t OTHER_BUTTONS[] = {BUTTON_L, BUTTON_R, BUTTON_L, BUTTON_R, BUTTON_SELECT, BUTTON_START};
+static constexpr float STICK_NOISE = 0.12f;
+
 struct KeyMap {
   uint8_t usage;
   uint16_t button;
@@ -362,8 +370,7 @@ void Arcade::check_headphones_() {
 #ifdef USE_USB_AUDIO
   if (this->headphones_device_ == nullptr)
     return;
-  const auto *device = this->headphones_device_->device();
-  const bool present = device != nullptr && device->speaker_available();
+  const bool present = this->headphones_device_->is_speaker_available();
   if (this->headphones_present_.exchange(present) != present)
     ESP_LOGI(TAG, "Geluid naar %s", present ? "de koptelefoon" : "het scherm");
 #endif
@@ -475,6 +482,55 @@ void Arcade::mouse_button(uint8_t button, bool pressed) {
   } else {
     this->on_pointer_(0, 0, this->mouse_buttons_ | bit);
   }
+}
+
+static bool is_clockwise(uint16_t vid) { return vid == 0x0079 || vid == 0x0810 || vid == 0x0E8F; }
+
+void Arcade::gamepad(uint8_t number, bool connected, uint32_t buttons, uint8_t directions, int x, int y,
+                     uint16_t vid) {
+  if (number < 1 || number > MAX_PADS)
+    return;
+  PlainPad &pad = this->plain_pads_[number - 1];
+  if (!connected) {
+    // De speler erachter schuift op
+    for (auto &other : this->plain_pads_) {
+      if (pad.order != 0 && other.order > pad.order)
+        other.order--;
+    }
+    pad = {};
+    return;
+  }
+  uint16_t mapped = 0;
+  const auto &face = is_clockwise(vid) ? CLOCKWISE_BUTTONS : COUNTERCLOCKWISE_BUTTONS;
+  for (size_t i = 0; i < std::size(face); i++) {
+    if ((buttons >> i & 1) != 0)
+      mapped |= face[i];
+  }
+  for (size_t i = 0; i < std::size(OTHER_BUTTONS); i++) {
+    if ((buttons >> (i + std::size(face)) & 1) != 0)
+      mapped |= OTHER_BUTTONS[i];
+  }
+  static constexpr uint16_t DIRECTIONS[] = {BUTTON_UP, BUTTON_DOWN, BUTTON_LEFT, BUTTON_RIGHT};
+  for (size_t i = 0; i < std::size(DIRECTIONS); i++) {
+    if ((directions >> i & 1) != 0)
+      mapped |= DIRECTIONS[i];
+  }
+  const auto axis = [](int value) {
+    const float part = std::clamp(value / 127.0f, -1.0f, 1.0f);
+    return fabsf(part) < STICK_NOISE ? 0.0f : part;
+  };
+  pad.x = axis(x);
+  pad.y = axis(y);
+  pad.buttons = mapped;
+  if (mapped != 0 && pad.order == 0) {
+    uint8_t last = 0;
+    for (const auto &other : this->plain_pads_)
+      last = std::max(last, other.order);
+    pad.order = last + 1;
+    ESP_LOGI(TAG, "Gamepad %u is speler %u", number, pad.order);
+  }
+  if (mapped != 0)
+    this->touch_mode_ = false;
 }
 
 #ifdef USE_ARCADE_HID
@@ -596,6 +652,15 @@ void Arcade::read_input_() {
     pad.buttons = known.buttons;
   }
 #endif
+  for (uint8_t order = 1; order <= MAX_PADS && count < PLAYERS; order++) {
+    for (const auto &known : this->plain_pads_) {
+      if (known.order != order)
+        continue;
+      next.connected[count] = true;
+      pads[count++] = {.buttons = known.buttons, .x = known.x, .y = known.y};
+      break;
+    }
+  }
   const auto add = [](Pad &to, const Pad &from) {
     to.buttons |= from.buttons;
     if (fabsf(from.x) > fabsf(to.x))

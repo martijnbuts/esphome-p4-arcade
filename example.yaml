@@ -16,7 +16,7 @@ packages:
       # Optional, remove what you do not use:
       - packages/keyboard-mouse.yaml
       - packages/usb-stick.yaml
-      # For gamepads, replace the two lines above with this one:
+      # For gamepads, take this one instead of keyboard-mouse.yaml:
       # - packages/gamepads.yaml
 
 esphome:

@@ -49,7 +49,8 @@ The games are part of the firmware. There is nothing to copy, and they work with
 | `waveshare-7b.yaml` | The board, the arcade and a start page |
 | `keyboard-mouse.yaml` | USB keyboard and mouse |
 | `usb-stick.yaml` | Your own games from a USB stick |
-| `gamepads.yaml` | Gamepads, keyboard and mouse. Use it *instead of* the two above |
+| `gamepads.yaml` | Gamepads, keyboard and mouse. Use it *instead of* `keyboard-mouse.yaml` |
+| `gamepads-xbox.yaml` | The same with Xbox controllers. Use it *instead of* all other USB packages |
 
 ### Add your own games
 
@@ -96,9 +97,9 @@ Open it with `arcade.open: games`, for example from an LVGL button. The packages
 | `url` | Folder on a web server with the games and `index.txt` |
 | `directories` | Folders on a stick or card with `.lua` files |
 | `language` | `en` (default) or `nl`, until the player picks a language in the menu |
-| `hid_ids` | Only for gamepads, see [below](#keyboard-mouse-and-gamepads) |
+| `hid_ids` | Only for `gamepads-xbox.yaml`, see [below](#keyboard-mouse-and-gamepads) |
 | `speaker`, `volume` | Mono speaker at 22050 Hz; put a `resampler` in between |
-| `headphones` | `speaker` and `usb_speaker`: a USB headset gets the sound while it is plugged in |
+| `headphones` | `speaker` and `usb_audio_id`, the `usb_audio` component: a USB headset gets the sound while it is plugged in |
 | `pause_timeout` | How long a game waits when another page is in front of it. Default 10 minutes |
 | `builtin` | Extra tiles in the menu; one with `-- start: name` calls `on_launch` |
 | `on_open`, `on_close`, `on_exit`, `on_launch` | Triggers. Show your own page again in `on_exit` |
@@ -120,8 +121,13 @@ everything on to the arcade: `key()`, `mouse_move()` and `mouse_button()`. Any o
 | X, Y | Q, E or right Ctrl, `/` | Q, E · right Ctrl, `/` |
 | Pause | Esc or P | Esc or P |
 
-**Gamepads** are not in ESPHome or in that pull request. [`packages/gamepads.yaml`](packages/gamepads.yaml) adds them
-with the components from [p1ngb4ck](https://github.com/p1ngb4ck/esphome) and
+**Gamepads** are not in ESPHome yet. [`packages/gamepads.yaml`](packages/gamepads.yaml) takes `usb_hid` from a
+[branch](https://github.com/martijnbuts/esphome_new/tree/usb-hid-gamepad) that adds them to the pull request above. It
+reads every gamepad that describes itself as an ordinary HID device. The bottom button is A, the right one B. This is new
+and not tested with many gamepads. Pass the gamepads of another component on with `gamepad()`.
+
+Xbox controllers use a protocol of their own. For those, [`packages/gamepads-xbox.yaml`](packages/gamepads-xbox.yaml)
+takes the components from [p1ngb4ck](https://github.com/p1ngb4ck/esphome) and
 [martijnbuts/usb](https://github.com/martijnbuts/usb), which replace `usb_host` and `usb_hid`.
 
 **USB sticks** use the pull request [esphome#24792](https://github.com/esphome/esphome/pull/24792).

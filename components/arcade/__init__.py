@@ -39,7 +39,7 @@ CONF_ON_EXIT = "on_exit"
 CONF_ON_LAUNCH = "on_launch"
 CONF_PAUSE_TIMEOUT = "pause_timeout"
 CONF_TOUCHSCREEN_ID = "touchscreen_id"
-CONF_USB_SPEAKER = "usb_speaker"
+CONF_USB_AUDIO_ID = "usb_audio_id"
 
 arcade_ns = cg.esphome_ns.namespace("arcade")
 Arcade = arcade_ns.class_("Arcade", cg.Component)
@@ -72,6 +72,13 @@ def _hid_input(value):
     return cv.use_id(HIDInput)(value)
 
 
+def _usb_audio(value):
+    # Pas laden als het nodig is: usb_audio neemt usb_host mee
+    from esphome.components.usb_audio import USBAudioComponent
+
+    return cv.use_id(USBAudioComponent)(value)
+
+
 def _use_lvgl_widgets(config: ConfigType) -> ConfigType:
     # Al bij het controleren: LVGL schrijft zijn instellingen misschien voordat to_code() hier aan de beurt is
     add_lv_use("canvas", "image", "label")
@@ -99,11 +106,11 @@ CONFIG_SCHEMA = cv.All(
             cv.Optional(CONF_LANGUAGE, default="en"): cv.one_of("nl", "en", lower=True),
             cv.Optional(CONF_HID_IDS, default=[]): cv.ensure_list(_hid_input),
             cv.Optional(CONF_SPEAKER): cv.use_id(speaker.Speaker),
-            # Stereo, 48 kHz; usb_speaker is de speaker van usb_audio waar speaker op uitkomt
+            # Stereo, 48 kHz; usb_audio_id is het component usb_audio waar speaker op uitkomt
             cv.Optional(CONF_HEADPHONES): cv.Schema(
                 {
                     cv.Required(CONF_SPEAKER): cv.use_id(speaker.Speaker),
-                    cv.Required(CONF_USB_SPEAKER): cv.use_id(speaker.Speaker),
+                    cv.Required(CONF_USB_AUDIO_ID): _usb_audio,
                 }
             ),
             cv.Optional(CONF_VOLUME, default="50%"): cv.percentage,
@@ -153,7 +160,7 @@ async def to_code(config: ConfigType) -> None:
         cg.add(
             var.set_headphones(
                 await cg.get_variable(headphones[CONF_SPEAKER]),
-                await cg.get_variable(headphones[CONF_USB_SPEAKER]),
+                await cg.get_variable(headphones[CONF_USB_AUDIO_ID]),
             )
         )
     if speaker_id := config.get(CONF_SPEAKER):

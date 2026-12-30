@@ -1,0 +1,36 @@
+# Xbox controllers, other gamepads, keyboard and mouse, with the USB components of p1ngb4ck and martijnbuts/usb. They
+# replace usb_host of ESPHome, so use this package instead of the other USB packages and without a USB headset. For a
+# gamepad that is not an Xbox controller, gamepads.yaml is the better choice.
+esphome:
+  # usb_host of the fork needs a constant that ESPHome itself does not have
+  build_flags:
+    - -DLOOP_TASK_CORE=1
+
+external_components:
+  - source:
+      type: git
+      url: https://github.com/p1ngb4ck/esphome
+      ref: 9fb894738eb7db8cc642f7e08aad1e957cbaea60
+    components: [hid]
+  - source:
+      type: git
+      url: https://github.com/martijnbuts/usb
+      ref: c55bae6ced8c63f05b673142fb14027f68ed040d
+    components: [usb_host, usb_hid, lvgl_usb_hid]
+
+usb_host:
+  enable_hubs: true
+  # Gamepads, keyboards and mice behind a USB 2.0 hub need this
+  full_speed_only: true
+
+usb_hid:
+  - id: usb_input
+    layout: us
+
+# Mouse and keyboard in LVGL. Also needed to build usb_host with ESPHome itself
+lvgl_usb_hid:
+  - hid_id: usb_input
+
+arcade:
+  id: games
+  hid_ids: [usb_input]

@@ -50,7 +50,7 @@ class Arcade final : public Component, public Host {
   void set_speaker(speaker::Speaker *speaker) { this->speaker_ = speaker; }
 #ifdef USE_USB_AUDIO
   /// USB-koptelefoon: is die er, dan gaat het geluid daarheen en blijft de gewone speaker stil
-  void set_headphones(speaker::Speaker *speaker, usb_audio::USBAudioSink *device) {
+  void set_headphones(speaker::Speaker *speaker, usb_audio::USBAudioComponent *device) {
     this->headphones_ = speaker;
     this->headphones_device_ = device;
   }
@@ -84,6 +84,9 @@ class Arcade final : public Component, public Host {
   void mouse_move(int dx, int dy) { this->on_pointer_(dx, dy, this->mouse_buttons_); }
   /// button: 1 = links
   void mouse_button(uint8_t button, bool pressed);
+  /// Gamepad van een ander component, zoals usb_hid (on_gamepad). number: vanaf 1; buttons: bit 0 is knop 1 van HID;
+  /// directions: 1 omhoog, 2 omlaag, 4 links, 8 rechts; x en y: -127 tot 127. vid kiest de plaats van de knoppen
+  void gamepad(uint8_t number, bool connected, uint32_t buttons, uint8_t directions, int x, int y, uint16_t vid = 0);
 
   template<typename F> void add_on_open_callback(F &&callback) { this->open_callback_.add(std::forward<F>(callback)); }
   template<typename F> void add_on_exit_callback(F &&callback) { this->exit_callback_.add(std::forward<F>(callback)); }
@@ -125,6 +128,13 @@ class Arcade final : public Component, public Host {
     uint16_t buttons;
   };
 #endif
+  static constexpr uint8_t MAX_PADS = 8;
+  // Wie het eerst op een knop drukt is speler 1; order 0 = doet nog niet mee
+  struct PlainPad {
+    float x, y;
+    uint16_t buttons;
+    uint8_t order;
+  };
   struct Builtin {
     const char *name;
     const char *source;
@@ -164,7 +174,7 @@ class Arcade final : public Component, public Host {
   speaker::Speaker *speaker_{nullptr};
   speaker::Speaker *headphones_{nullptr};  // stereo
 #ifdef USE_USB_AUDIO
-  usb_audio::USBAudioSink *headphones_device_{nullptr};
+  usb_audio::USBAudioComponent *headphones_device_{nullptr};
 #endif
   std::atomic<bool> headphones_present_{false};
   std::atomic<int32_t> headphones_volume_{16};
@@ -222,6 +232,7 @@ class Arcade final : public Component, public Host {
   portMUX_TYPE lock_ = portMUX_INITIALIZER_UNLOCKED;
   Input shared_input_{};
   std::atomic<int> players_{1};
+  PlainPad plain_pads_[MAX_PADS]{};
 #ifdef USE_ARCADE_HID
   std::vector<Gamepad> gamepads_;
 #endif

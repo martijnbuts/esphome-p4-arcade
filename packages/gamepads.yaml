@@ -1,36 +1,28 @@
-# Gamepads, keyboard and mouse. ESPHome has no support for USB gamepads yet, so this takes the USB components of p1ngb4ck
-# and martijnbuts/usb, pinned to commits that belong together. They replace usb_host of ESPHome, so use this package
-# instead of keyboard-mouse.yaml and usb-stick.yaml, not together with them.
-esphome:
-  # usb_host of the fork needs a constant that ESPHome itself does not have
-  build_flags:
-    - -DLOOP_TASK_CORE=1
-
+# Gamepads, keyboard and mouse. Use it instead of keyboard-mouse.yaml; it goes together with usb-stick.yaml.
+# For gamepads that are ordinary HID devices, which is almost everything except Xbox controllers.
 external_components:
+  # https://github.com/esphome/esphome/pull/24793 with gamepads added, not a pull request yet
   - source:
       type: git
-      url: https://github.com/p1ngb4ck/esphome
-      ref: 9fb894738eb7db8cc642f7e08aad1e957cbaea60
-    components: [hid]
-  - source:
-      type: git
-      url: https://github.com/martijnbuts/usb
-      ref: c55bae6ced8c63f05b673142fb14027f68ed040d
-    components: [usb_host, usb_hid, lvgl_usb_hid]
+      url: https://github.com/martijnbuts/esphome_new
+      ref: usb-hid-gamepad
+    components: [usb_hid]
 
 usb_host:
   enable_hubs: true
-  # Gamepads, keyboards and mice behind a USB 2.0 hub need this
+  # Gamepads, keyboards and mice behind a USB 2.0 hub need this. It slows down a USB stick, but games are small
   full_speed_only: true
 
 usb_hid:
-  - id: usb_input
-    layout: us
-
-# Mouse and keyboard in LVGL. Also needed to build usb_host with ESPHome itself
-lvgl_usb_hid:
-  - hid_id: usb_input
-
-arcade:
-  id: games
-  hid_ids: [usb_input]
+  on_gamepad:
+    - lambda: id(games).gamepad(number, x.connected, x.buttons, x.directions, x.x, x.y, x.vid);
+  on_key_press:
+    - lambda: id(games).key(x, true);
+  on_key_release:
+    - lambda: id(games).key(x, false);
+  on_mouse_move:
+    - lambda: id(games).mouse_move(x, y);
+  on_mouse_button_press:
+    - lambda: id(games).mouse_button(x, true);
+  on_mouse_button_release:
+    - lambda: id(games).mouse_button(x, false);
