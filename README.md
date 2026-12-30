@@ -127,9 +127,11 @@ reads every gamepad that describes itself as an ordinary HID device, also two on
 right one B. So far it is tested with one kind, the *Twin USB Gamepad* (0810:0001). Pass the gamepads of another component
 on with `gamepad()`.
 
-Xbox controllers use a protocol of their own. For those, [`packages/gamepads-xbox.yaml`](packages/gamepads-xbox.yaml)
-takes the components from [p1ngb4ck](https://github.com/p1ngb4ck/esphome) and
-[martijnbuts/usb](https://github.com/martijnbuts/usb), which replace `usb_host` and `usb_hid`.
+Xbox controllers use a protocol of their own. A component for them is on its way to ESPHome: `usb_gamepad` in
+[esphome#24964](https://github.com/esphome/esphome/pull/24964), still a draft. Until then,
+[`packages/gamepads-xbox.yaml`](packages/gamepads-xbox.yaml) takes the components from
+[p1ngb4ck](https://github.com/p1ngb4ck/esphome) and [martijnbuts/usb](https://github.com/martijnbuts/usb), which replace
+`usb_host` and `usb_hid`. That package builds, but is not tested with an Xbox controller yet.
 
 **USB sticks** use the pull request [esphome#24792](https://github.com/esphome/esphome/pull/24792).
 
