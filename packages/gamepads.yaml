@@ -6,7 +6,7 @@ external_components:
       type: git
       url: https://github.com/martijnbuts/esphome_new
       # Branch usb-hid-gamepad
-      ref: 48b497fb8f9996f6625d35854a67fc287f2ba44a
+      ref: d3c27a5e318a4bcdf153d87e8e0da7e228b21f84
     components: [usb_hid]
 
 usb_host:

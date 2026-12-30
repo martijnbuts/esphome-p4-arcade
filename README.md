@@ -123,8 +123,9 @@ everything on to the arcade: `key()`, `mouse_move()` and `mouse_button()`. Any o
 
 **Gamepads** are not in ESPHome yet. [`packages/gamepads.yaml`](packages/gamepads.yaml) takes `usb_hid` from a
 [branch](https://github.com/martijnbuts/esphome_new/tree/usb-hid-gamepad) that adds them to the pull request above. It
-reads every gamepad that describes itself as an ordinary HID device. The bottom button is A, the right one B. This is new
-and not tested with many gamepads. Pass the gamepads of another component on with `gamepad()`.
+reads every gamepad that describes itself as an ordinary HID device, also two on one plug. The bottom button is A, the
+right one B. So far it is tested with one kind, the *Twin USB Gamepad* (0810:0001). Pass the gamepads of another component
+on with `gamepad()`.
 
 Xbox controllers use a protocol of their own. For those, [`packages/gamepads-xbox.yaml`](packages/gamepads-xbox.yaml)
 takes the components from [p1ngb4ck](https://github.com/p1ngb4ck/esphome) and
