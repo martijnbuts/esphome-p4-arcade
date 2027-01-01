@@ -1,36 +1,68 @@
-# Xbox controllers, other gamepads, keyboard and mouse, with the USB components of p1ngb4ck and martijnbuts/usb. They
-# replace usb_host of ESPHome, so use this package instead of the other USB packages and without a USB headset. For a
-# gamepad that is not an Xbox controller, gamepads.yaml is the better choice.
-esphome:
-  # usb_host of the fork needs a constant that ESPHome itself does not have
-  build_flags:
-    - -DLOOP_TASK_CORE=1
-
+# Xbox controllers (360, One and Series) and the DualShock 4, with a cable. Use it next to the other USB packages.
+# usb_gamepad is on its way to ESPHome: https://github.com/esphome/esphome/pull/25068 has the DualShock 4, and the branch
+# below adds the Xbox controllers for a second pull request.
 external_components:
   - source:
       type: git
-      url: https://github.com/p1ngb4ck/esphome
-      ref: 9fb894738eb7db8cc642f7e08aad1e957cbaea60
-    components: [hid]
-  - source:
-      type: git
-      url: https://github.com/martijnbuts/usb
-      ref: c55bae6ced8c63f05b673142fb14027f68ed040d
-    components: [usb_host, usb_hid, lvgl_usb_hid]
+      url: https://github.com/lboue/esphome
+      # Branch usb-gamepad-xbox
+      ref: c87461de1b58b450bc23264897675e06c138a6fd
+    components: [usb_gamepad]
 
 usb_host:
   enable_hubs: true
-  # Gamepads, keyboards and mice behind a USB 2.0 hub need this
+  # Controllers behind a USB 2.0 hub need this. It slows down a USB stick, but games are small
   full_speed_only: true
 
-usb_hid:
-  - id: usb_input
-    layout: us
+usb_gamepad:
+  id: wired_gamepad
+  on_button_press:
+    - script.execute: pass_on_wired_gamepad
+  on_button_release:
+    - script.execute: pass_on_wired_gamepad
+  on_axis:
+    - script.execute: pass_on_wired_gamepad
 
-# Mouse and keyboard in LVGL. Also needed to build usb_host with ESPHome itself
-lvgl_usb_hid:
-  - hid_id: usb_input
+script:
+  - id: pass_on_wired_gamepad
+    then:
+      - lambda: |-
+          using usb_gamepad::Axis;
+          using usb_gamepad::Button;
+          const auto &pad = id(wired_gamepad);
+          const auto &axes = pad.get_state().axes;
+          const auto axis = [&axes](Axis which) { return axes[static_cast<size_t>(which)]; };
+          // The order of an ordinary gamepad: X, A, B, Y, L, R, left and right trigger, Select, Start
+          const bool buttons[] = {
+              pad.is_pressed(Button::BUTTON_X),           pad.is_pressed(Button::BUTTON_A),
+              pad.is_pressed(Button::BUTTON_B),           pad.is_pressed(Button::BUTTON_Y),
+              pad.is_pressed(Button::BUTTON_LEFT_BUMPER), pad.is_pressed(Button::BUTTON_RIGHT_BUMPER),
+              axis(Axis::AXIS_LEFT_TRIGGER) > 300,        axis(Axis::AXIS_RIGHT_TRIGGER) > 300,
+              pad.is_pressed(Button::BUTTON_SELECT),      pad.is_pressed(Button::BUTTON_START),
+          };
+          const bool directions[] = {pad.is_pressed(Button::BUTTON_UP), pad.is_pressed(Button::BUTTON_DOWN),
+                                     pad.is_pressed(Button::BUTTON_LEFT), pad.is_pressed(Button::BUTTON_RIGHT)};
+          uint32_t pressed = 0;
+          for (size_t i = 0; i < std::size(buttons); i++)
+            pressed |= uint32_t(buttons[i]) << i;
+          uint8_t direction = 0;
+          for (size_t i = 0; i < std::size(directions); i++)
+            direction |= directions[i] << i;
+          // Number 8, so that it stays clear of the gamepads of usb_hid
+          id(games).gamepad(8, pad.is_connected(), pressed, direction, axis(Axis::AXIS_LEFT_X) / 258,
+                            axis(Axis::AXIS_LEFT_Y) / 258);
 
-arcade:
-  id: games
-  hid_ids: [usb_input]
+interval:
+  # Give its place to the next player when it is unplugged
+  - interval: 500ms
+    then:
+      - if:
+          condition:
+            lambda: |-
+              static bool before = false;
+              const bool now = id(wired_gamepad).is_connected();
+              const bool gone = before && !now;
+              before = now;
+              return gone;
+          then:
+            - script.execute: pass_on_wired_gamepad
