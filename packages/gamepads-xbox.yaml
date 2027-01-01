@@ -29,19 +29,19 @@ script:
       - lambda: |-
           using usb_gamepad::Axis;
           using usb_gamepad::Button;
-          const auto &pad = id(wired_gamepad);
-          const auto &axes = pad.get_state().axes;
+          const auto *pad = id(wired_gamepad);
+          const auto &axes = pad->get_state().axes;
           const auto axis = [&axes](Axis which) { return axes[static_cast<size_t>(which)]; };
           // The order of an ordinary gamepad: X, A, B, Y, L, R, left and right trigger, Select, Start
           const bool buttons[] = {
-              pad.is_pressed(Button::BUTTON_X),           pad.is_pressed(Button::BUTTON_A),
-              pad.is_pressed(Button::BUTTON_B),           pad.is_pressed(Button::BUTTON_Y),
-              pad.is_pressed(Button::BUTTON_LEFT_BUMPER), pad.is_pressed(Button::BUTTON_RIGHT_BUMPER),
+              pad->is_pressed(Button::BUTTON_X),           pad->is_pressed(Button::BUTTON_A),
+              pad->is_pressed(Button::BUTTON_B),           pad->is_pressed(Button::BUTTON_Y),
+              pad->is_pressed(Button::BUTTON_LEFT_BUMPER), pad->is_pressed(Button::BUTTON_RIGHT_BUMPER),
               axis(Axis::AXIS_LEFT_TRIGGER) > 300,        axis(Axis::AXIS_RIGHT_TRIGGER) > 300,
-              pad.is_pressed(Button::BUTTON_SELECT),      pad.is_pressed(Button::BUTTON_START),
+              pad->is_pressed(Button::BUTTON_SELECT),      pad->is_pressed(Button::BUTTON_START),
           };
-          const bool directions[] = {pad.is_pressed(Button::BUTTON_UP), pad.is_pressed(Button::BUTTON_DOWN),
-                                     pad.is_pressed(Button::BUTTON_LEFT), pad.is_pressed(Button::BUTTON_RIGHT)};
+          const bool directions[] = {pad->is_pressed(Button::BUTTON_UP), pad->is_pressed(Button::BUTTON_DOWN),
+                                     pad->is_pressed(Button::BUTTON_LEFT), pad->is_pressed(Button::BUTTON_RIGHT)};
           uint32_t pressed = 0;
           for (size_t i = 0; i < std::size(buttons); i++)
             pressed |= uint32_t(buttons[i]) << i;
@@ -49,7 +49,7 @@ script:
           for (size_t i = 0; i < std::size(directions); i++)
             direction |= directions[i] << i;
           // Number 8, so that it stays clear of the gamepads of usb_hid
-          id(games).gamepad(8, pad.is_connected(), pressed, direction, axis(Axis::AXIS_LEFT_X) / 258,
+          id(games).gamepad(8, pad->is_connected(), pressed, direction, axis(Axis::AXIS_LEFT_X) / 258,
                             axis(Axis::AXIS_LEFT_Y) / 258);
 
 interval:

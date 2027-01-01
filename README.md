@@ -50,7 +50,7 @@ The games are part of the firmware. There is nothing to copy, and they work with
 | `keyboard-mouse.yaml` | USB keyboard and mouse |
 | `usb-stick.yaml` | Your own games from a USB stick |
 | `gamepads.yaml` | Gamepads, keyboard and mouse. Use it *instead of* `keyboard-mouse.yaml` |
-| `gamepads-xbox.yaml` | The same with Xbox controllers. Use it *instead of* all other USB packages |
+| `gamepads-xbox.yaml` | Xbox controllers and the DualShock 4. Add it to the other USB packages |
 
 ### Add your own games
 
@@ -97,7 +97,7 @@ Open it with `arcade.open: games`, for example from an LVGL button. The packages
 | `url` | Folder on a web server with the games and `index.txt` |
 | `directories` | Folders on a stick or card with `.lua` files |
 | `language` | `en` (default) or `nl`, until the player picks a language in the menu |
-| `hid_ids` | Only for `gamepads-xbox.yaml`, see [below](#keyboard-mouse-and-gamepads) |
+| `hid_ids` | Gamepads and keyboards of the component `hid` of [p1ngb4ck](https://github.com/p1ngb4ck/esphome). Not needed with the packages |
 | `speaker`, `volume` | Mono speaker at 22050 Hz; put a `resampler` in between |
 | `headphones` | `speaker` and `usb_audio_id`, the `usb_audio` component: a USB headset gets the sound while it is plugged in |
 | `pause_timeout` | How long a game waits when another page is in front of it. Default 10 minutes |
@@ -127,11 +127,12 @@ reads every gamepad that describes itself as an ordinary HID device, also two on
 right one B. So far it is tested with one kind, the *Twin USB Gamepad* (0810:0001). Pass the gamepads of another component
 on with `gamepad()`.
 
-Xbox controllers use a protocol of their own. A component for them is on its way to ESPHome: `usb_gamepad` in
-[esphome#24964](https://github.com/esphome/esphome/pull/24964), still a draft. Until then,
-[`packages/gamepads-xbox.yaml`](packages/gamepads-xbox.yaml) takes the components from
-[p1ngb4ck](https://github.com/p1ngb4ck/esphome) and [martijnbuts/usb](https://github.com/martijnbuts/usb), which replace
-`usb_host` and `usb_hid`. That package builds, but is not tested with an Xbox controller yet.
+Xbox controllers use a protocol of their own. `usb_gamepad` reads them, a component that is on its way to ESPHome:
+[esphome#25068](https://github.com/esphome/esphome/pull/25068) has the DualShock 4, and a
+[branch](https://github.com/lboue/esphome/tree/usb-gamepad-xbox) on top of it has the Xbox controllers, for a second pull
+request. [`packages/gamepads-xbox.yaml`](packages/gamepads-xbox.yaml) takes that branch. The component is tested with an
+Xbox One controller and a copy of the DualShock 4, but not yet together with the arcade. A copy of the Xbox 360 controller
+(045E:028E) stopped after a while with an earlier version, until it was unplugged.
 
 **USB sticks** use the pull request [esphome#24792](https://github.com/esphome/esphome/pull/24792).
 
